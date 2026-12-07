@@ -4,7 +4,6 @@ import {
   deleteDoc,
   doc,
   getDocs,
-  limit,
   onSnapshot,
   query,
   setDoc,
@@ -15,6 +14,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import {
+  ClassSummary,
   PengaturanKelas,
   PembayaranBulan,
   Siswa,
@@ -35,18 +35,29 @@ function generateShareToken(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
-export async function findOrCreateAdminClass(
+export async function ensureAdminClasses(
   uid: string,
   defaultPengaturan: PengaturanKelas
-): Promise<string> {
+): Promise<{ classes: ClassSummary[]; activeClassId: string }> {
   if (!db) throw new Error('Firebase belum dikonfigurasi.');
 
   const classesRef = collection(db, 'classes');
-  const q = query(classesRef, where('adminUids', 'array-contains', uid), limit(1));
+  const q = query(classesRef, where('adminUids', 'array-contains', uid));
   const snap = await getDocs(q);
 
   if (!snap.empty) {
-    return snap.docs[0].id;
+    const list: ClassSummary[] = snap.docs.map((docSnap) => {
+      const d = docSnap.data();
+      return {
+        id: docSnap.id,
+        namaKelas: String(d.namaKelas ?? 'Kelas'),
+        tahunAjaran: String(d.tahunAjaran ?? ''),
+        arsip: Boolean(d.arsip ?? false),
+      };
+    });
+    // Urutkan kelas aktif di atas, arsip di bawah
+    list.sort((a, b) => Number(a.arsip) - Number(b.arsip));
+    return { classes: list, activeClassId: list[0].id };
   }
 
   const newDoc = await addDoc(classesRef, {
@@ -60,9 +71,66 @@ export async function findOrCreateAdminClass(
     },
     adminUids: [uid],
     shareToken: generateShareToken(),
+    arsip: false,
   });
 
-  return newDoc.id;
+  const created: ClassSummary = {
+    id: newDoc.id,
+    namaKelas: defaultPengaturan.namaKelas,
+    tahunAjaran: defaultPengaturan.tahunAjaran,
+    arsip: false,
+  };
+  return { classes: [created], activeClassId: newDoc.id };
+}
+
+export async function createAdminClass(
+  uid: string,
+  params: {
+    namaKelas: string;
+    tahunAjaran: string;
+    iuranPerBulan: number;
+    batasBulanAktif: number;
+    kategoriMasuk: string[];
+    kategoriKeluar: string[];
+    copyStudents?: Siswa[];
+  }
+): Promise<ClassSummary> {
+  if (!db) throw new Error('Firebase belum dikonfigurasi.');
+
+  const newDoc = await addDoc(collection(db, 'classes'), {
+    namaKelas: params.namaKelas.trim(),
+    tahunAjaran: params.tahunAjaran.trim(),
+    iuranPerBulan: params.iuranPerBulan,
+    batasBulanTagihan: params.batasBulanAktif,
+    kategoriList: {
+      masuk: params.kategoriMasuk,
+      keluar: params.kategoriKeluar,
+    },
+    adminUids: [uid],
+    shareToken: generateShareToken(),
+    arsip: false,
+  });
+
+  if (params.copyStudents && params.copyStudents.length > 0) {
+    const batch = writeBatch(db);
+    const studentsCol = collection(db, 'classes', newDoc.id, 'students');
+    for (const s of params.copyStudents.filter((st) => st.aktif)) {
+      batch.set(doc(studentsCol), {
+        noAbsen: s.absen,
+        namaSiswa: s.nama,
+        statusAktif: true,
+        mulaiBulanTagihan: 0,
+      });
+    }
+    await batch.commit();
+  }
+
+  return {
+    id: newDoc.id,
+    namaKelas: params.namaKelas.trim(),
+    tahunAjaran: params.tahunAjaran.trim(),
+    arsip: false,
+  };
 }
 
 export function subscribeToClass(
@@ -110,6 +178,7 @@ export function subscribeToClass(
           : ['Perlengkapan Kelas', 'Fotokopi & ATK', 'Konsumsi', 'Acara Kelas', 'Lainnya'],
         shareToken: d.shareToken ?? '',
         adminUids: Array.isArray(d.adminUids) ? d.adminUids : [],
+        arsip: Boolean(d.arsip ?? false),
       });
     },
     (err) => callbacks.onError(err.message)
@@ -298,6 +367,7 @@ export async function fsUpdatePengaturan(
         keluar: next.kategoriKeluar,
       },
       shareToken: next.shareToken,
+      arsip: Boolean(next.arsip ?? false),
     },
     { merge: true }
   );

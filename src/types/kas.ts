@@ -55,4 +55,12 @@ export interface PengaturanKelas {
   kategoriKeluar: string[];
   shareToken: string;
   adminUids?: string[];
+  arsip?: boolean;
+}
+
+export interface ClassSummary {
+  id: string;
+  namaKelas: string;
+  tahunAjaran: string;
+  arsip: boolean;
 }

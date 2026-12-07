@@ -8,6 +8,8 @@ import {
   HardDrive,
   Eye,
   LogIn,
+  FolderPlus,
+  Archive,
 } from 'lucide-react';
 import { TabId } from '../types/kas';
 import { useKasStore } from '../store/useKasStore';
@@ -18,6 +20,7 @@ interface SidebarProps {
   onChange: (tab: TabId) => void;
   readOnly?: boolean;
   onOpenAuth: () => void;
+  onOpenCreateClass: () => void;
 }
 
 const NAV_ITEMS: Array<{ id: TabId; label: string; icon: typeof Home }> = [
@@ -32,8 +35,9 @@ export function Sidebar({
   onChange,
   readOnly,
   onOpenAuth,
+  onOpenCreateClass,
 }: SidebarProps) {
-  const { pengaturan, mode, user } = useKasStore();
+  const { pengaturan, mode, user, classId, classList, switchActiveClass } = useKasStore();
 
   return (
     <aside className="hidden md:flex md:flex-col md:w-64 md:shrink-0 md:sticky md:top-0 md:h-dvh bg-white/85 backdrop-blur-md border-r border-purple-100 p-4 justify-between">
@@ -53,10 +57,47 @@ export function Sidebar({
           </div>
         </div>
 
-        {/* Period Badge */}
-        <div className="rounded-2xl px-3 py-2 bg-[#FAF8F5] border border-purple-100 text-[11px] font-semibold text-slate-600">
-          Tagihan Aktif: <span className="text-purple-800 font-bold">s.d. {BULAN_PANJANG[pengaturan.batasBulanAktif]}</span>
-        </div>
+        {/* Class Switcher (Admin Cloud) or Period Badge */}
+        {!readOnly && mode === 'admin' && classList.length > 0 ? (
+          <div className="space-y-2">
+            <select
+              value={classId ?? ''}
+              onChange={(e) => switchActiveClass(e.target.value)}
+              aria-label="Pilih Kelas"
+              className="w-full bg-[#FAF8F5] border border-purple-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-300"
+            >
+              {classList.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.namaKelas} ({c.tahunAjaran}){c.arsip ? ' [Arsip]' : ''}
+                </option>
+              ))}
+            </select>
+            <div className="flex items-center justify-between gap-1.5">
+              {pengaturan.arsip ? (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  <Archive className="w-3 h-3" />
+                  Arsip
+                </span>
+              ) : (
+                <span className="text-[10px] font-semibold text-slate-500 truncate">
+                  s.d. {BULAN_PANJANG[pengaturan.batasBulanAktif]}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={onOpenCreateClass}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 hover:text-purple-900 cursor-pointer shrink-0"
+              >
+                <FolderPlus className="w-3.5 h-3.5" />
+                Kelas Baru
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl px-3 py-2 bg-[#FAF8F5] border border-purple-100 text-[11px] font-semibold text-slate-600">
+            Tagihan Aktif: <span className="text-purple-800 font-bold">s.d. {BULAN_PANJANG[pengaturan.batasBulanAktif]}</span>
+          </div>
+        )}
 
         {/* Navigation Links */}
         <nav aria-label="Navigasi Desktop" className="space-y-1.5">

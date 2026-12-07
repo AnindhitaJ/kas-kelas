@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
   AppMode,
+  ClassSummary,
   CloudUser,
   PembayaranBulan,
   PengaturanKelas,
@@ -211,6 +212,7 @@ function parseBulkStudents(
 interface KasState {
   mode: AppMode;
   classId: string | null;
+  classList: ClassSummary[];
   user: CloudUser | null;
   syncStatus: 'idle' | 'loading' | 'synced' | 'error';
   syncError: string | null;
@@ -226,6 +228,8 @@ interface KasState {
     syncStatus?: 'idle' | 'loading' | 'synced' | 'error';
     syncError?: string | null;
   }) => void;
+  setClassList: (list: ClassSummary[]) => void;
+  switchActiveClass: (classId: string) => void;
   applyCloudPengaturan: (p: PengaturanKelas) => void;
   applyCloudStudents: (
     students: Omit<Siswa, 'pembayaran'>[],
@@ -254,6 +258,7 @@ export const useKasStore = create<KasState>()(
     (set, get) => ({
       mode: 'demo',
       classId: null,
+      classList: [],
       user: null,
       syncStatus: 'idle',
       syncError: null,
@@ -271,7 +276,31 @@ export const useKasStore = create<KasState>()(
           syncError: syncError ?? null,
         }),
 
-      applyCloudPengaturan: (p) => set({ pengaturan: p, syncStatus: 'synced', syncError: null }),
+      setClassList: (list) => set({ classList: list }),
+
+      switchActiveClass: (classId) =>
+        set({
+          classId,
+          syncStatus: 'loading',
+          syncError: null,
+        }),
+
+      applyCloudPengaturan: (p) =>
+        set((state) => ({
+          pengaturan: p,
+          syncStatus: 'synced',
+          syncError: null,
+          classList: state.classList.map((c) =>
+            c.id === state.classId
+              ? {
+                  ...c,
+                  namaKelas: p.namaKelas,
+                  tahunAjaran: p.tahunAjaran,
+                  arsip: Boolean(p.arsip),
+                }
+              : c
+          ),
+        })),
 
       applyCloudStudents: (students, paymentsByStudent) =>
         set({

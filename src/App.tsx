@@ -12,8 +12,14 @@ import { PaymentModal } from './components/modals/PaymentModal';
 import { AddStudentModal } from './components/modals/AddStudentModal';
 import { AddTransactionModal } from './components/modals/AddTransactionModal';
 import { AuthModal } from './components/modals/AuthModal';
+import { CreateClassModal } from './components/modals/CreateClassModal';
 import { auth, isFirebaseConfigured } from './lib/firebase';
-import { findOrCreateAdminClass, subscribeToClass } from './lib/firestoreSync';
+import {
+  createAdminClass,
+  ensureAdminClasses,
+  fsUpdatePengaturan,
+  subscribeToClass,
+} from './lib/firestoreSync';
 import { INITIAL_PENGATURAN, useKasStore } from './store/useKasStore';
 import { Siswa, TabId } from './types/kas';
 
@@ -24,12 +30,18 @@ export function App() {
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
   const [isAddTxOpen, setIsAddTxOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isCreateClassOpen, setIsCreateClassOpen] = useState(false);
 
   const {
+    mode,
+    classId,
+    classList,
+    user,
     pengaturan,
     siswa,
     syncError,
     setCloudSession,
+    setClassList,
     applyCloudPengaturan,
     applyCloudStudents,
     applyCloudTransactions,
@@ -93,11 +105,10 @@ export function App() {
       return;
     }
 
-    // Mode 2: Admin (Bendahara) dengan Firebase Auth + Firestore real-time
-    let unsubClass = () => {};
+    // Mode 2: Admin (Bendahara) dengan Firebase Auth
     const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
-      unsubClass();
       if (!fbUser) {
+        setClassList([]);
         setCloudSession({
           mode: 'demo',
           classId: null,
@@ -122,29 +133,16 @@ export function App() {
       });
 
       try {
-        const adminClassId = await findOrCreateAdminClass(
+        const { classes, activeClassId } = await ensureAdminClasses(
           fbUser.uid,
           INITIAL_PENGATURAN
         );
+        setClassList(classes);
         setCloudSession({
           mode: 'admin',
-          classId: adminClassId,
+          classId: activeClassId,
           user: cloudUser,
           syncStatus: 'loading',
-        });
-
-        unsubClass = subscribeToClass(adminClassId, null, {
-          onPengaturan: applyCloudPengaturan,
-          onStudentsAndPayments: applyCloudStudents,
-          onTransactions: applyCloudTransactions,
-          onError: (msg) =>
-            setCloudSession({
-              mode: 'admin',
-              classId: adminClassId,
-              user: cloudUser,
-              syncStatus: 'error',
-              syncError: msg,
-            }),
         });
       } catch (err) {
         setCloudSession({
@@ -157,18 +155,45 @@ export function App() {
       }
     });
 
-    return () => {
-      unsubClass();
-      unsubAuth();
-    };
+    return () => unsubAuth();
   }, [
     urlInfo.classId,
     urlInfo.token,
     setCloudSession,
+    setClassList,
     applyCloudPengaturan,
     applyCloudStudents,
     applyCloudTransactions,
     resetDemoData,
+  ]);
+
+  // Subscribe ke kelas aktif saat mode === 'admin' dan classId berubah
+  useEffect(() => {
+    if (mode !== 'admin' || !classId || !isFirebaseConfigured) return;
+
+    const unsubClass = subscribeToClass(classId, null, {
+      onPengaturan: applyCloudPengaturan,
+      onStudentsAndPayments: applyCloudStudents,
+      onTransactions: applyCloudTransactions,
+      onError: (msg) =>
+        setCloudSession({
+          mode: 'admin',
+          classId,
+          user,
+          syncStatus: 'error',
+          syncError: msg,
+        }),
+    });
+
+    return () => unsubClass();
+  }, [
+    mode,
+    classId,
+    user,
+    setCloudSession,
+    applyCloudPengaturan,
+    applyCloudStudents,
+    applyCloudTransactions,
   ]);
 
   const showToast = useCallback((msg: string) => {
@@ -191,6 +216,7 @@ export function App() {
           onChange={setActiveTab}
           readOnly={urlInfo.readOnly}
           onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenCreateClass={() => setIsCreateClassOpen(true)}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
@@ -235,6 +261,7 @@ export function App() {
                 readOnly={urlInfo.readOnly}
                 onToast={showToast}
                 onOpenAuth={() => setIsAuthOpen(true)}
+                onOpenCreateClass={() => setIsCreateClassOpen(true)}
               />
             )}
           </main>
@@ -289,6 +316,49 @@ export function App() {
             isOpen={isAuthOpen}
             onClose={() => setIsAuthOpen(false)}
             onSuccess={showToast}
+          />
+
+          <CreateClassModal
+            isOpen={isCreateClassOpen}
+            defaultIuran={pengaturan.iuranPerBulan}
+            currentClassName={`${pengaturan.namaKelas} (${pengaturan.tahunAjaran})`}
+            activeStudentCount={siswa.filter((s) => s.aktif).length}
+            onClose={() => setIsCreateClassOpen(false)}
+            onCreate={async ({
+              namaKelas,
+              tahunAjaran,
+              iuranPerBulan,
+              copyStudents,
+              archiveCurrent,
+            }) => {
+              if (!user) return;
+              if (archiveCurrent && classId) {
+                await fsUpdatePengaturan(classId, { ...pengaturan, arsip: true });
+              }
+              const created = await createAdminClass(user.uid, {
+                namaKelas,
+                tahunAjaran,
+                iuranPerBulan,
+                batasBulanAktif: 0, // Mulai Juli untuk TA baru
+                kategoriMasuk: pengaturan.kategoriMasuk,
+                kategoriKeluar: pengaturan.kategoriKeluar,
+                copyStudents: copyStudents ? siswa : undefined,
+              });
+              const updatedList = [
+                created,
+                ...classList.map((c) =>
+                  archiveCurrent && c.id === classId ? { ...c, arsip: true } : c
+                ),
+              ];
+              setClassList(updatedList);
+              setCloudSession({
+                mode: 'admin',
+                classId: created.id,
+                user,
+                syncStatus: 'loading',
+              });
+              showToast(`Kelas ${namaKelas} (${tahunAjaran}) berhasil dibuat!`);
+            }}
           />
         </>
       )}
