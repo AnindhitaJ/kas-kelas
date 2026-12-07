@@ -51,6 +51,7 @@ export interface PengaturanKelas {
   tahunAjaran: string;
   iuranPerBulan: number;
   batasBulanAktif: number; // 0..11 (0 = Juli, 5 = Desember, 11 = Juni)
+  autoBulanAktif?: boolean; // default true: otomatis mengikuti bulan berjalan
   kategoriMasuk: string[];
   kategoriKeluar: string[];
   shareToken: string;

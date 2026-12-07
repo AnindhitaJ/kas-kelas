@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X, FolderPlus } from 'lucide-react';
-import { formatRibuan, parseRibuan } from '../../utils/format';
+import { formatRibuan, getCurrentAcademicYear, parseRibuan } from '../../utils/format';
 import { TahunAjaranPicker } from '../TahunAjaranPicker';
 
 interface CreateClassModalProps {
@@ -27,7 +27,7 @@ export function CreateClassModal({
   onCreate,
 }: CreateClassModalProps) {
   const [namaKelas, setNamaKelas] = useState('');
-  const [tahunAjaran, setTahunAjaran] = useState('2027/2028');
+  const [tahunAjaran, setTahunAjaran] = useState(getCurrentAcademicYear());
   const [iuran, setIuran] = useState(formatRibuan(String(defaultIuran)));
   const [copyStudents, setCopyStudents] = useState(false);
   const [archiveCurrent, setArchiveCurrent] = useState(true);

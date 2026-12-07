@@ -19,7 +19,7 @@ import { signOut } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../../lib/firebase';
 import { useKasStore } from '../../store/useKasStore';
 import { BULAN_PANJANG, TipeTransaksi } from '../../types/kas';
-import { formatRibuan, parseRibuan } from '../../utils/format';
+import { formatRibuan, getAutoBatasBulan, parseRibuan } from '../../utils/format';
 import { TahunAjaranPicker } from '../TahunAjaranPicker';
 
 interface PengaturanTabProps {
@@ -58,6 +58,9 @@ export function PengaturanTab({
   const [batasBulanAktif, setBatasBulanAktif] = useState(
     pengaturan.batasBulanAktif
   );
+  const [autoBulanAktif, setAutoBulanAktif] = useState(
+    pengaturan.autoBulanAktif !== false
+  );
 
   const [newKatMasuk, setNewKatMasuk] = useState('');
   const [newKatKeluar, setNewKatKeluar] = useState('');
@@ -67,6 +70,7 @@ export function PengaturanTab({
     setTahunAjaran(pengaturan.tahunAjaran);
     setIuranPerBulan(formatRibuan(String(pengaturan.iuranPerBulan)));
     setBatasBulanAktif(pengaturan.batasBulanAktif);
+    setAutoBulanAktif(pengaturan.autoBulanAktif !== false);
   }, [pengaturan]);
 
   const shareUrl =
@@ -83,7 +87,10 @@ export function PengaturanTab({
       namaKelas: namaKelas.trim() || 'Kelas 1A',
       tahunAjaran: tahunAjaran.trim() || '2026/2027',
       iuranPerBulan: Math.max(1000, parseRibuan(iuranPerBulan) || 10000),
-      batasBulanAktif,
+      autoBulanAktif,
+      batasBulanAktif: autoBulanAktif
+        ? getAutoBatasBulan(tahunAjaran)
+        : batasBulanAktif,
     });
     onToast('Pengaturan kelas disimpan!');
   };
@@ -243,8 +250,12 @@ export function PengaturanTab({
               Batas Bulan Aktif
             </label>
             <select
-              disabled={readOnly}
-              value={batasBulanAktif}
+              disabled={readOnly || autoBulanAktif}
+              value={
+                autoBulanAktif
+                  ? getAutoBatasBulan(tahunAjaran)
+                  : batasBulanAktif
+              }
               onChange={(e) => setBatasBulanAktif(Number(e.target.value))}
               className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
             >
@@ -256,6 +267,17 @@ export function PengaturanTab({
             </select>
           </div>
         </div>
+
+        <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input
+            type="checkbox"
+            disabled={readOnly}
+            checked={autoBulanAktif}
+            onChange={(e) => setAutoBulanAktif(e.target.checked)}
+            className="rounded accent-purple-600"
+          />
+          <span>Otomatis ikuti bulan berjalan kalender</span>
+        </label>
 
         {!readOnly && (
           <button

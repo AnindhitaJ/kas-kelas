@@ -12,6 +12,11 @@ import {
 } from '../types/kas';
 import { RingkasanKas } from '../utils/whatsapp';
 import {
+  getAutoBatasBulan,
+  getCurrentAcademicMonthIndex,
+  getCurrentAcademicYear,
+} from '../utils/format';
+import {
   fsHapusTransaksi,
   fsSetPembayaranSiswa,
   fsTambahSiswaMassal,
@@ -31,9 +36,10 @@ function makePaidRange(maxMonthIdx: number, dateStr: string): Record<number, Pem
 
 export const INITIAL_PENGATURAN: PengaturanKelas = {
   namaKelas: 'Kelas 1A',
-  tahunAjaran: '2026/2027',
+  tahunAjaran: getCurrentAcademicYear(),
   iuranPerBulan: 10000,
-  batasBulanAktif: 5, // Desember (Jul-Des = 6 bulan aktif)
+  batasBulanAktif: getCurrentAcademicMonthIndex(),
+  autoBulanAktif: true,
   kategoriMasuk: ['Saldo Awal', 'Sumbangan', 'Dana Kegiatan', 'Lainnya'],
   kategoriKeluar: ['Perlengkapan Kelas', 'Fotokopi & ATK', 'Konsumsi', 'Acara Kelas', 'Lainnya'],
   shareToken: 'kls1a-2026',
@@ -286,21 +292,27 @@ export const useKasStore = create<KasState>()(
         }),
 
       applyCloudPengaturan: (p) =>
-        set((state) => ({
-          pengaturan: p,
-          syncStatus: 'synced',
-          syncError: null,
-          classList: state.classList.map((c) =>
-            c.id === state.classId
-              ? {
-                  ...c,
-                  namaKelas: p.namaKelas,
-                  tahunAjaran: p.tahunAjaran,
-                  arsip: Boolean(p.arsip),
-                }
-              : c
-          ),
-        })),
+        set((state) => {
+          const resolvedBatas =
+            p.autoBulanAktif !== false
+              ? getAutoBatasBulan(p.tahunAjaran)
+              : p.batasBulanAktif;
+          return {
+            pengaturan: { ...p, batasBulanAktif: resolvedBatas },
+            syncStatus: 'synced',
+            syncError: null,
+            classList: state.classList.map((c) =>
+              c.id === state.classId
+                ? {
+                    ...c,
+                    namaKelas: p.namaKelas,
+                    tahunAjaran: p.tahunAjaran,
+                    arsip: Boolean(p.arsip),
+                  }
+                : c
+            ),
+          };
+        }),
 
       applyCloudStudents: (students, paymentsByStudent) =>
         set({
@@ -435,7 +447,14 @@ export const useKasStore = create<KasState>()(
 
       updatePengaturan: (partial) => {
         const state = get();
-        const next = { ...state.pengaturan, ...partial };
+        const merged = { ...state.pengaturan, ...partial };
+        const next: PengaturanKelas = {
+          ...merged,
+          batasBulanAktif:
+            merged.autoBulanAktif !== false
+              ? getAutoBatasBulan(merged.tahunAjaran)
+              : merged.batasBulanAktif,
+        };
         if (state.mode === 'admin' && state.classId) {
           void fsUpdatePengaturan(state.classId, next);
           return;

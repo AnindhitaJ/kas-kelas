@@ -102,6 +102,7 @@ export async function createAdminClass(
     tahunAjaran: params.tahunAjaran.trim(),
     iuranPerBulan: params.iuranPerBulan,
     batasBulanTagihan: params.batasBulanAktif,
+    autoBulanAktif: true,
     kategoriList: {
       masuk: params.kategoriMasuk,
       keluar: params.kategoriKeluar,
@@ -170,6 +171,7 @@ export function subscribeToClass(
         tahunAjaran: d.tahunAjaran ?? '2026/2027',
         iuranPerBulan: Number(d.iuranPerBulan ?? 10000),
         batasBulanAktif: Number(d.batasBulanTagihan ?? 5),
+        autoBulanAktif: d.autoBulanAktif !== false,
         kategoriMasuk: Array.isArray(katList.masuk)
           ? katList.masuk
           : ['Saldo Awal', 'Sumbangan', 'Dana Kegiatan', 'Lainnya'],
@@ -362,6 +364,7 @@ export async function fsUpdatePengaturan(
       tahunAjaran: next.tahunAjaran,
       iuranPerBulan: next.iuranPerBulan,
       batasBulanTagihan: next.batasBulanAktif,
+      autoBulanAktif: next.autoBulanAktif !== false,
       kategoriList: {
         masuk: next.kategoriMasuk,
         keluar: next.kategoriKeluar,

@@ -35,3 +35,40 @@ export function getTodayISO(): string {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+
+/**
+ * Mengembalikan indeks bulan akademik berjalan (0 = Juli .. 11 = Juni).
+ */
+export function getCurrentAcademicMonthIndex(now: Date = new Date()): number {
+  return (now.getMonth() + 6) % 12;
+}
+
+/**
+ * Mengembalikan Tahun Ajaran berjalan berdasarkan tanggal kalender (mis. "2026/2027").
+ * Tahun ajaran baru dimulai bulan Juli (getMonth() >= 6).
+ */
+export function getCurrentAcademicYear(now: Date = new Date()): string {
+  const year = now.getFullYear();
+  const startYear = now.getMonth() >= 6 ? year : year - 1;
+  return `${startYear}/${startYear + 1}`;
+}
+
+/**
+ * Menghitung batas bulan tagihan aktif otomatis (0..11) untuk suatu Tahun Ajaran:
+ * - TA saat ini: mengikuti bulan kalender berjalan
+ * - TA lampau: 11 (Juni / penuh 1 tahun)
+ * - TA mendatang: 0 (Juli)
+ */
+export function getAutoBatasBulan(
+  tahunAjaran: string,
+  now: Date = new Date()
+): number {
+  const startYear = parseInt(tahunAjaran.split('/')[0] ?? '', 10);
+  const currentStartYear =
+    now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+
+  if (Number.isNaN(startYear)) return getCurrentAcademicMonthIndex(now);
+  if (startYear < currentStartYear) return 11;
+  if (startYear > currentStartYear) return 0;
+  return getCurrentAcademicMonthIndex(now);
+}
