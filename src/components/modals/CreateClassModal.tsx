@@ -3,6 +3,7 @@ import { X, FolderPlus } from 'lucide-react';
 import {
   formatBulanDenganTahun,
   formatRibuan,
+  getAutoBatasBulan,
   getCurrentAcademicYear,
   parseRibuan,
 } from '../../utils/format';
@@ -20,6 +21,8 @@ interface CreateClassModalProps {
     tahunAjaran: string;
     iuranPerBulan: number;
     mulaiBulanAktif: number;
+    batasBulanAktif: number;
+    autoBulanAktif: boolean;
     copyStudents: boolean;
     archiveCurrent: boolean;
   }) => Promise<void>;
@@ -37,6 +40,10 @@ export function CreateClassModal({
   const [namaKelas, setNamaKelas] = useState('');
   const [tahunAjaran, setTahunAjaran] = useState(initialTA);
   const [mulaiBulanAktif, setMulaiBulanAktif] = useState(0); // Default: Juli
+  const [autoBulanAktif, setAutoBulanAktif] = useState(true);
+  const [batasBulanAktif, setBatasBulanAktif] = useState(
+    getAutoBatasBulan(initialTA)
+  );
   const [iuran, setIuran] = useState(formatRibuan(String(defaultIuran)));
   const [copyStudents, setCopyStudents] = useState(false);
   const [archiveCurrent, setArchiveCurrent] = useState(true);
@@ -54,11 +61,16 @@ export function CreateClassModal({
         tahunAjaran: tahunAjaran.trim(),
         iuranPerBulan: Math.max(1000, parseRibuan(iuran) || defaultIuran),
         mulaiBulanAktif,
+        batasBulanAktif: autoBulanAktif
+          ? getAutoBatasBulan(tahunAjaran)
+          : batasBulanAktif,
+        autoBulanAktif,
         copyStudents,
         archiveCurrent,
       });
       setNamaKelas('');
       setMulaiBulanAktif(0);
+      setAutoBulanAktif(true);
       onClose();
     } finally {
       setLoading(false);
@@ -109,7 +121,12 @@ export function CreateClassModal({
               </label>
               <TahunAjaranPicker
                 value={tahunAjaran}
-                onChange={setTahunAjaran}
+                onChange={(ta) => {
+                  setTahunAjaran(ta);
+                  if (autoBulanAktif) {
+                    setBatasBulanAktif(getAutoBatasBulan(ta));
+                  }
+                }}
               />
             </div>
           </div>
@@ -150,6 +167,40 @@ export function CreateClassModal({
                 ))}
               </select>
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Batas Bulan Aktif
+              </label>
+              <select
+                disabled={autoBulanAktif}
+                value={
+                  autoBulanAktif
+                    ? getAutoBatasBulan(tahunAjaran)
+                    : batasBulanAktif
+                }
+                onChange={(e) => setBatasBulanAktif(Number(e.target.value))}
+                className="w-full bg-white border border-purple-100 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
+              >
+                {BULAN_PANJANG.map((b, idx) => (
+                  <option key={b} value={idx}>
+                    s.d. {formatBulanDenganTahun(idx, tahunAjaran)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoBulanAktif}
+                onChange={(e) => setAutoBulanAktif(e.target.checked)}
+                className="rounded accent-purple-600"
+              />
+              <span>Otomatis ikuti bulan berjalan kalender</span>
+            </label>
           </div>
 
           <div className="space-y-2 bg-white rounded-2xl p-3 border border-purple-100">

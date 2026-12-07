@@ -91,6 +91,7 @@ export async function createAdminClass(
     iuranPerBulan: number;
     mulaiBulanAktif: number;
     batasBulanAktif: number;
+    autoBulanAktif?: boolean;
     kategoriMasuk: string[];
     kategoriKeluar: string[];
     copyStudents?: Siswa[];
@@ -104,7 +105,7 @@ export async function createAdminClass(
     iuranPerBulan: params.iuranPerBulan,
     mulaiBulanTagihan: params.mulaiBulanAktif,
     batasBulanTagihan: params.batasBulanAktif,
-    autoBulanAktif: true,
+    autoBulanAktif: params.autoBulanAktif !== false,
     kategoriList: {
       masuk: params.kategoriMasuk,
       keluar: params.kategoriKeluar,

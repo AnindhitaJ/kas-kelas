@@ -22,7 +22,6 @@ import {
   subscribeToClass,
 } from './lib/firestoreSync';
 import { INITIAL_PENGATURAN, useKasStore } from './store/useKasStore';
-import { getAutoBatasBulan } from './utils/format';
 import { Siswa, TabId } from './types/kas';
 
 const TAB_TITLES: Record<TabId, { title: string; subtitle: string }> = {
@@ -381,6 +380,8 @@ export function App() {
               tahunAjaran,
               iuranPerBulan,
               mulaiBulanAktif,
+              batasBulanAktif,
+              autoBulanAktif,
               copyStudents,
               archiveCurrent,
             }) => {
@@ -393,7 +394,8 @@ export function App() {
                 tahunAjaran,
                 iuranPerBulan,
                 mulaiBulanAktif,
-                batasBulanAktif: getAutoBatasBulan(tahunAjaran),
+                batasBulanAktif,
+                autoBulanAktif,
                 kategoriMasuk: pengaturan.kategoriMasuk,
                 kategoriKeluar: pengaturan.kategoriKeluar,
                 copyStudents: copyStudents ? siswa : undefined,
