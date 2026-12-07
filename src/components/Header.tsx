@@ -42,7 +42,7 @@ export function Header({ readOnly }: HeaderProps) {
           <div className="flex items-center gap-1.5 shrink-0">
             <span
               className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#D1FAE5] text-emerald-900 border border-emerald-200"
-              title={user.email ?? 'Admin Cloud'}
+              title={user.email ?? 'Bendahara'}
             >
               <Cloud className="w-3.5 h-3.5 text-emerald-700" />
               Cloud

@@ -48,7 +48,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-lg font-bold text-slate-800">
-              {isRegister ? 'Daftar Admin Bendahara' : 'Masuk Admin Bendahara'}
+              {isRegister ? 'Daftar Bendahara' : 'Masuk Bendahara'}
             </h3>
             <p className="text-xs text-slate-500">
               Sinkronkan data kas kelas secara real-time ke cloud.

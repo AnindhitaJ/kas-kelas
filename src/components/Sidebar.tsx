@@ -137,7 +137,7 @@ export function Sidebar({
               <div className="min-w-0">
                 <p className="leading-tight">Cloud Aktif</p>
                 <p className="text-[10px] font-medium text-emerald-800/80 truncate">
-                  {user.email ?? user.displayName ?? 'Admin'}
+                  {user.email ?? user.displayName ?? 'Bendahara'}
                 </p>
               </div>
             </div>

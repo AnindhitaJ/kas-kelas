@@ -73,7 +73,7 @@ export function ArsipTab({
           Arsip Tahun Ajaran Tersedia di Mode Cloud
         </h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto">
-          Masuk dengan akun admin bendahara untuk menyimpan banyak kelas, membuat Tahun Ajaran baru, dan mengarsipkan kelas lama tanpa kehilangan data.
+          Masuk dengan akun bendahara untuk menyimpan banyak kelas, membuat Tahun Ajaran baru, dan mengarsipkan kelas lama tanpa kehilangan data.
         </p>
       </div>
     );
