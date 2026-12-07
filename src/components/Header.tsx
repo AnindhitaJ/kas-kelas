@@ -1,14 +1,15 @@
-import { Wallet, Eye, Cloud, LogIn, HardDrive } from 'lucide-react';
+import { Wallet, Eye, Cloud, LogOut } from 'lucide-react';
+import { signOut } from 'firebase/auth';
+import { auth } from '../lib/firebase';
 import { useKasStore } from '../store/useKasStore';
 import { BULAN_PANJANG } from '../types/kas';
 
 interface HeaderProps {
   readOnly?: boolean;
-  onOpenAuth: () => void;
 }
 
-export function Header({ readOnly, onOpenAuth }: HeaderProps) {
-  const { pengaturan, mode, user } = useKasStore();
+export function Header({ readOnly }: HeaderProps) {
+  const { pengaturan, user } = useKasStore();
 
   return (
     <header className="md:hidden sticky top-0 z-20 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-purple-100/80 px-4 py-3">
@@ -37,30 +38,27 @@ export function Header({ readOnly, onOpenAuth }: HeaderProps) {
             <Eye className="w-3.5 h-3.5" />
             Lihat Saja
           </span>
-        ) : mode === 'admin' && user ? (
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#D1FAE5] text-emerald-900 border border-emerald-200 shrink-0 cursor-pointer"
-            title={user.email ?? 'Admin Cloud'}
-          >
-            <Cloud className="w-3.5 h-3.5 text-emerald-700" />
-            Cloud
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white text-purple-700 border border-purple-200 hover:bg-purple-50 transition shrink-0 cursor-pointer"
-          >
-            {mode === 'demo' ? (
-              <HardDrive className="w-3.5 h-3.5" />
-            ) : (
-              <LogIn className="w-3.5 h-3.5" />
+        ) : user ? (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span
+              className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#D1FAE5] text-emerald-900 border border-emerald-200"
+              title={user.email ?? 'Admin Cloud'}
+            >
+              <Cloud className="w-3.5 h-3.5 text-emerald-700" />
+              Cloud
+            </span>
+            {auth && (
+              <button
+                type="button"
+                onClick={() => void signOut(auth!)}
+                aria-label="Keluar"
+                className="p-1.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
             )}
-            Masuk
-          </button>
-        )}
+          </div>
+        ) : null}
       </div>
     </header>
   );

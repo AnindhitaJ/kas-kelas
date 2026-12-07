@@ -5,12 +5,13 @@ import {
   Settings,
   Wallet,
   Cloud,
-  HardDrive,
   Eye,
-  LogIn,
+  LogOut,
   FolderPlus,
   Archive,
 } from 'lucide-react';
+import { signOut } from 'firebase/auth';
+import { auth } from '../lib/firebase';
 import { TabId } from '../types/kas';
 import { useKasStore } from '../store/useKasStore';
 import { BULAN_PANJANG } from '../types/kas';
@@ -19,7 +20,6 @@ interface SidebarProps {
   activeTab: TabId;
   onChange: (tab: TabId) => void;
   readOnly?: boolean;
-  onOpenAuth: () => void;
   onOpenCreateClass: () => void;
 }
 
@@ -35,10 +35,9 @@ export function Sidebar({
   activeTab,
   onChange,
   readOnly,
-  onOpenAuth,
   onOpenCreateClass,
 }: SidebarProps) {
-  const { pengaturan, mode, user, classId, classList, switchActiveClass } = useKasStore();
+  const { pengaturan, user, classId, classList, switchActiveClass } = useKasStore();
 
   return (
     <aside className="hidden md:flex md:flex-col md:w-64 md:shrink-0 md:sticky md:top-0 md:h-dvh bg-white/85 backdrop-blur-md border-r border-purple-100 p-4 justify-between">
@@ -59,7 +58,7 @@ export function Sidebar({
         </div>
 
         {/* Class Switcher (Admin Cloud) or Period Badge */}
-        {!readOnly && mode === 'admin' && classList.length > 0 ? (
+        {!readOnly && classList.length > 0 ? (
           <div className="space-y-2">
             <select
               value={classId ?? ''}
@@ -131,36 +130,30 @@ export function Sidebar({
             <Eye className="w-4 h-4 shrink-0" />
             <span>Mode Lihat Saja</span>
           </div>
-        ) : mode === 'admin' && user ? (
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-[#D1FAE5]/70 border border-emerald-200 text-emerald-900 text-xs font-bold cursor-pointer hover:bg-[#D1FAE5] transition"
-          >
-            <Cloud className="w-4 h-4 text-emerald-700 shrink-0" />
-            <div className="text-left min-w-0">
-              <p className="leading-tight">Cloud Aktif</p>
-              <p className="text-[10px] font-medium text-emerald-800/80 truncate">
-                {user.email ?? user.displayName ?? 'Admin'}
-              </p>
+        ) : user ? (
+          <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-[#D1FAE5]/70 border border-emerald-200 text-emerald-900 text-xs font-bold">
+            <div className="flex items-center gap-2 min-w-0">
+              <Cloud className="w-4 h-4 text-emerald-700 shrink-0" />
+              <div className="min-w-0">
+                <p className="leading-tight">Cloud Aktif</p>
+                <p className="text-[10px] font-medium text-emerald-800/80 truncate">
+                  {user.email ?? user.displayName ?? 'Admin'}
+                </p>
+              </div>
             </div>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#FAF8F5] hover:bg-[#F3E8FF]/60 border border-purple-200 text-purple-800 text-xs font-bold transition cursor-pointer"
-          >
-            <span className="flex items-center gap-2">
-              <HardDrive className="w-4 h-4" />
-              Mode Demo
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px]">
-              <LogIn className="w-3 h-3" />
-              Masuk
-            </span>
-          </button>
-        )}
+            {auth && (
+              <button
+                type="button"
+                onClick={() => void signOut(auth!)}
+                title="Keluar"
+                aria-label="Keluar"
+                className="p-1.5 rounded-xl bg-white/80 hover:bg-pink-100 text-pink-700 transition cursor-pointer shrink-0"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        ) : null}
       </div>
     </aside>
   );

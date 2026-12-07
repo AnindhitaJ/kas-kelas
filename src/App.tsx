@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
+import { LoginScreen } from './components/LoginScreen';
 import { BerandaTab } from './components/tabs/BerandaTab';
 import { IuranSiswaTab } from './components/tabs/IuranSiswaTab';
 import { MutasiKasTab } from './components/tabs/MutasiKasTab';
@@ -12,7 +13,6 @@ import { PengaturanTab } from './components/tabs/PengaturanTab';
 import { PaymentModal } from './components/modals/PaymentModal';
 import { AddStudentModal } from './components/modals/AddStudentModal';
 import { AddTransactionModal } from './components/modals/AddTransactionModal';
-import { AuthModal } from './components/modals/AuthModal';
 import { CreateClassModal } from './components/modals/CreateClassModal';
 import { auth, isFirebaseConfigured } from './lib/firebase';
 import {
@@ -54,8 +54,8 @@ export function App() {
   const [paySiswa, setPaySiswa] = useState<Siswa | null>(null);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
   const [isAddTxOpen, setIsAddTxOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isCreateClassOpen, setIsCreateClassOpen] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
 
   const {
     mode,
@@ -95,6 +95,7 @@ export function App() {
   useEffect(() => {
     // Mode 3: Lihat Saja (Read-Only) via URL ?classId=...&token=...
     if (urlInfo.classId && urlInfo.token && isFirebaseConfigured) {
+      setAuthReady(true);
       setCloudSession({
         mode: 'readonly',
         classId: urlInfo.classId,
@@ -119,18 +120,13 @@ export function App() {
       return () => unsub();
     }
 
-    // Mode 1: Demo / Lokal jika Firebase belum dikonfigurasi
+    // Jika Firebase belum dikonfigurasi
     if (!isFirebaseConfigured || !auth) {
-      setCloudSession({
-        mode: 'demo',
-        classId: null,
-        user: null,
-        syncStatus: 'idle',
-      });
+      setAuthReady(true);
       return;
     }
 
-    // Mode 2: Admin (Bendahara) dengan Firebase Auth
+    // Mode Admin (Bendahara) dengan Firebase Auth
     const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
         setClassList([]);
@@ -141,6 +137,7 @@ export function App() {
           syncStatus: 'idle',
         });
         resetDemoData();
+        setAuthReady(true);
         return;
       }
 
@@ -156,6 +153,7 @@ export function App() {
         user: cloudUser,
         syncStatus: 'loading',
       });
+      setAuthReady(true);
 
       try {
         const { classes, activeClassId } = await ensureAdminClasses(
@@ -233,6 +231,21 @@ export function App() {
     [siswa]
   );
 
+  if (!authReady) {
+    return (
+      <div className="min-h-dvh bg-[#FAF8F5] flex items-center justify-center">
+        <div className="text-center space-y-2">
+          <div className="w-10 h-10 rounded-2xl bg-[#F3E8FF] border border-purple-200 mx-auto animate-pulse" />
+          <p className="text-xs font-semibold text-slate-500">Memuat KasKelas...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!urlInfo.readOnly && !user) {
+    return <LoginScreen />;
+  }
+
   return (
     <div className="min-h-dvh bg-[#FAF8F5]">
       <div className="max-w-md md:max-w-none mx-auto min-h-dvh bg-[#FAF8F5] flex flex-col md:flex-row">
@@ -240,15 +253,11 @@ export function App() {
           activeTab={activeTab}
           onChange={setActiveTab}
           readOnly={urlInfo.readOnly}
-          onOpenAuth={() => setIsAuthOpen(true)}
           onOpenCreateClass={() => setIsCreateClassOpen(true)}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
-          <Header
-            readOnly={urlInfo.readOnly}
-            onOpenAuth={() => setIsAuthOpen(true)}
-          />
+          <Header readOnly={urlInfo.readOnly} />
 
           {syncError && (
             <div className="mx-4 md:mx-8 mt-3 px-3.5 py-2.5 rounded-2xl bg-[#FCE7F3] border border-pink-200 text-xs font-semibold text-pink-900">
@@ -310,7 +319,6 @@ export function App() {
               <PengaturanTab
                 readOnly={urlInfo.readOnly}
                 onToast={showToast}
-                onOpenAuth={() => setIsAuthOpen(true)}
               />
             )}
           </main>
@@ -360,12 +368,6 @@ export function App() {
               tambahTransaksi(data);
               showToast('Transaksi berhasil dicatat!');
             }}
-          />
-
-          <AuthModal
-            isOpen={isAuthOpen}
-            onClose={() => setIsAuthOpen(false)}
-            onSuccess={showToast}
           />
 
           <CreateClassModal

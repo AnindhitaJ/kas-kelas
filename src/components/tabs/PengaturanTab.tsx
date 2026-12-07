@@ -7,13 +7,11 @@ import {
   Copy,
   UserCheck,
   UserX,
-  RotateCcw,
   LogOut,
-  LogIn,
   Cloud,
 } from 'lucide-react';
 import { signOut } from 'firebase/auth';
-import { auth, isFirebaseConfigured } from '../../lib/firebase';
+import { auth } from '../../lib/firebase';
 import { useKasStore } from '../../store/useKasStore';
 import { BULAN_PANJANG, TipeTransaksi } from '../../types/kas';
 import {
@@ -27,13 +25,11 @@ import { TahunAjaranPicker } from '../TahunAjaranPicker';
 interface PengaturanTabProps {
   readOnly?: boolean;
   onToast: (msg: string) => void;
-  onOpenAuth: () => void;
 }
 
 export function PengaturanTab({
   readOnly,
   onToast,
-  onOpenAuth,
 }: PengaturanTabProps) {
   const {
     mode,
@@ -45,7 +41,6 @@ export function PengaturanTab({
     tambahKategori,
     hapusKategori,
     toggleAktifSiswa,
-    resetDemoData,
   } = useKasStore();
 
   const [namaKelas, setNamaKelas] = useState(pengaturan.namaKelas);
@@ -413,59 +408,29 @@ export function PengaturanTab({
       </section>
 
       {/* Akun & Mode Sinkronisasi */}
-      {!readOnly && (
+      {!readOnly && user && auth && (
         <section className="rounded-3xl p-4 bg-white border border-purple-100 shadow-2xs flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Cloud className="w-4 h-4 text-purple-600 shrink-0" />
-              {mode === 'admin' && user ? 'Mode Admin (Cloud)' : 'Mode Demo (Lokal)'}
+              Akun Admin Cloud
             </p>
             <p className="text-[11px] text-slate-500 truncate mt-0.5">
-              {mode === 'admin' && user
-                ? user.email ?? user.displayName ?? 'Tersinkron ke Firestore'
-                : isFirebaseConfigured
-                  ? 'Masuk untuk sinkronisasi real-time antar perangkat'
-                  : 'Isi .env Firebase untuk mengaktifkan mode cloud'}
+              {user.email ?? user.displayName ?? 'Tersinkron ke Firestore'}
             </p>
           </div>
-          {mode === 'admin' && user && auth ? (
-            <button
-              type="button"
-              onClick={() => {
-                void signOut(auth!);
-                onToast('Keluar dari akun admin.');
-              }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold border border-pink-200 shrink-0 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Keluar
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F3E8FF] text-purple-800 text-xs font-bold border border-purple-200 shrink-0 cursor-pointer"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              Masuk
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              void signOut(auth!);
+              onToast('Keluar dari akun admin.');
+            }}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold border border-pink-200 shrink-0 cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Keluar
+          </button>
         </section>
-      )}
-
-      {/* Reset Demo Data */}
-      {!readOnly && mode === 'demo' && (
-        <button
-          type="button"
-          onClick={() => {
-            resetDemoData();
-            onToast('Data demo berhasil direset!');
-          }}
-          className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-500 hover:text-slate-700 text-xs font-semibold transition cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Reset Data Demo Awal
-        </button>
       )}
     </div>
   );
