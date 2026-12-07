@@ -151,8 +151,15 @@ export async function exportKasExcel(
     row.getCell(2).value = s.nama;
     row.getCell(2).alignment = { horizontal: 'left', vertical: 'middle' };
 
-    const mulaiBulan = s.mulaiBulanTagihan ?? 0;
-    const tunggakan = getBulanTunggakanSiswa(s, pengaturan.batasBulanAktif);
+    const mulaiBulan = Math.max(
+      s.mulaiBulanTagihan ?? 0,
+      pengaturan.mulaiBulanAktif ?? 0
+    );
+    const tunggakan = getBulanTunggakanSiswa(
+      s,
+      pengaturan.batasBulanAktif,
+      pengaturan.mulaiBulanAktif ?? 0
+    );
 
     for (let m = 0; m < 12; m++) {
       const cell = row.getCell(3 + m);
@@ -391,7 +398,11 @@ export async function exportKasExcel(
 
   const arrears = activeStudents
     .map((s) => {
-      const bln = getBulanTunggakanSiswa(s, pengaturan.batasBulanAktif);
+      const bln = getBulanTunggakanSiswa(
+        s,
+        pengaturan.batasBulanAktif,
+        pengaturan.mulaiBulanAktif ?? 0
+      );
       return { siswa: s, bln };
     })
     .filter((item) => item.bln.length > 0);

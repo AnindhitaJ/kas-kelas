@@ -50,6 +50,7 @@ export interface PengaturanKelas {
   namaKelas: string;
   tahunAjaran: string;
   iuranPerBulan: number;
+  mulaiBulanAktif?: number; // 0..11, default 0 (Juli), bisa diubah jika mulai di tengah tahun
   batasBulanAktif: number; // 0..11 (0 = Juli, 5 = Desember, 11 = Juni)
   autoBulanAktif?: boolean; // default true: otomatis mengikuti bulan berjalan
   kategoriMasuk: string[];

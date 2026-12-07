@@ -38,6 +38,7 @@ export const INITIAL_PENGATURAN: PengaturanKelas = {
   namaKelas: 'Kelas 1A',
   tahunAjaran: getCurrentAcademicYear(),
   iuranPerBulan: 10000,
+  mulaiBulanAktif: 0,
   batasBulanAktif: getCurrentAcademicMonthIndex(),
   autoBulanAktif: true,
   kategoriMasuk: ['Saldo Awal', 'Sumbangan', 'Dana Kegiatan', 'Lainnya'],
@@ -121,9 +122,13 @@ const INITIAL_TRANSAKSI: Transaksi[] = [
   },
 ];
 
-export function getBulanTunggakanSiswa(siswa: Siswa, batasBulanAktif: number): number[] {
+export function getBulanTunggakanSiswa(
+  siswa: Siswa,
+  batasBulanAktif: number,
+  mulaiBulanKelas = 0
+): number[] {
   if (!siswa.aktif) return [];
-  const mulai = siswa.mulaiBulanTagihan ?? 0;
+  const mulai = Math.max(siswa.mulaiBulanTagihan ?? 0, mulaiBulanKelas);
   const tunggakan: number[] = [];
   for (let i = mulai; i <= batasBulanAktif; i++) {
     if (!siswa.pembayaran[i]) {
@@ -149,7 +154,11 @@ export function hitungRingkasanKas(
       totalIuranTerkumpul += pay.nominal && pay.nominal > 0 ? pay.nominal : pengaturan.iuranPerBulan;
     }
     if (s.aktif) {
-      const tunggakan = getBulanTunggakanSiswa(s, pengaturan.batasBulanAktif);
+      const tunggakan = getBulanTunggakanSiswa(
+        s,
+        pengaturan.batasBulanAktif,
+        pengaturan.mulaiBulanAktif ?? 0
+      );
       if (tunggakan.length === 0) {
         siswaLunas++;
       } else {

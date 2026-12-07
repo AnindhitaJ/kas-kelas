@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { X, FolderPlus } from 'lucide-react';
-import { formatRibuan, getCurrentAcademicYear, parseRibuan } from '../../utils/format';
+import {
+  formatRibuan,
+  getAutoBatasBulan,
+  getCurrentAcademicYear,
+  parseRibuan,
+} from '../../utils/format';
+import { BULAN_PANJANG } from '../../types/kas';
 import { TahunAjaranPicker } from '../TahunAjaranPicker';
 
 interface CreateClassModalProps {
@@ -13,6 +19,7 @@ interface CreateClassModalProps {
     namaKelas: string;
     tahunAjaran: string;
     iuranPerBulan: number;
+    mulaiBulanAktif: number;
     copyStudents: boolean;
     archiveCurrent: boolean;
   }) => Promise<void>;
@@ -26,8 +33,13 @@ export function CreateClassModal({
   onClose,
   onCreate,
 }: CreateClassModalProps) {
+  const initialTA = getCurrentAcademicYear();
   const [namaKelas, setNamaKelas] = useState('');
-  const [tahunAjaran, setTahunAjaran] = useState(getCurrentAcademicYear());
+  const [tahunAjaran, setTahunAjaran] = useState(initialTA);
+  const [mulaiBulanAktif, setMulaiBulanAktif] = useState(
+    getAutoBatasBulan(initialTA)
+  );
+  const [mulaiManual, setMulaiManual] = useState(false);
   const [iuran, setIuran] = useState(formatRibuan(String(defaultIuran)));
   const [copyStudents, setCopyStudents] = useState(false);
   const [archiveCurrent, setArchiveCurrent] = useState(true);
@@ -44,10 +56,12 @@ export function CreateClassModal({
         namaKelas: namaKelas.trim(),
         tahunAjaran: tahunAjaran.trim(),
         iuranPerBulan: Math.max(1000, parseRibuan(iuran) || defaultIuran),
+        mulaiBulanAktif,
         copyStudents,
         archiveCurrent,
       });
       setNamaKelas('');
+      setMulaiManual(false);
       onClose();
     } finally {
       setLoading(false);
@@ -98,27 +112,54 @@ export function CreateClassModal({
               </label>
               <TahunAjaranPicker
                 value={tahunAjaran}
-                onChange={setTahunAjaran}
+                onChange={(ta) => {
+                  setTahunAjaran(ta);
+                  if (!mulaiManual) {
+                    setMulaiBulanAktif(getAutoBatasBulan(ta));
+                  }
+                }}
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
-              Iuran / Bulan (Rp)
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-                Rp
-              </span>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={iuran}
-                onChange={(e) => setIuran(formatRibuan(e.target.value))}
-                className="w-full bg-white border border-purple-100 rounded-2xl pl-9 pr-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300"
-                required
-              />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Iuran / Bulan (Rp)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                  Rp
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={iuran}
+                  onChange={(e) => setIuran(formatRibuan(e.target.value))}
+                  className="w-full bg-white border border-purple-100 rounded-2xl pl-9 pr-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Mulai Tagihan dari
+              </label>
+              <select
+                value={mulaiBulanAktif}
+                onChange={(e) => {
+                  setMulaiBulanAktif(Number(e.target.value));
+                  setMulaiManual(true);
+                }}
+                className="w-full bg-white border border-purple-100 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-300"
+              >
+                {BULAN_PANJANG.map((b, idx) => (
+                  <option key={b} value={idx}>
+                    {b}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

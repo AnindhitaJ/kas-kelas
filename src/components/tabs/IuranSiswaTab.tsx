@@ -33,7 +33,11 @@ export function IuranSiswaTab({
           return false;
         }
         if (!s.aktif) return filter === 'semua';
-        const tunggakan = getBulanTunggakanSiswa(s, pengaturan.batasBulanAktif);
+        const tunggakan = getBulanTunggakanSiswa(
+          s,
+          pengaturan.batasBulanAktif,
+          pengaturan.mulaiBulanAktif ?? 0
+        );
         if (filter === 'lunas') return tunggakan.length === 0;
         if (filter === 'belum') return tunggakan.length > 0;
         return true;
@@ -98,7 +102,15 @@ export function IuranSiswaTab({
           </div>
         ) : (
           sortedSiswa.map((s) => {
-            const tunggakan = getBulanTunggakanSiswa(s, pengaturan.batasBulanAktif);
+            const tunggakan = getBulanTunggakanSiswa(
+              s,
+              pengaturan.batasBulanAktif,
+              pengaturan.mulaiBulanAktif ?? 0
+            );
+            const mulaiKelas = Math.max(
+              s.mulaiBulanTagihan ?? 0,
+              pengaturan.mulaiBulanAktif ?? 0
+            );
             const isLunas = s.aktif && tunggakan.length === 0;
             const nominalTunggak = tunggakan.length * pengaturan.iuranPerBulan;
 
@@ -149,7 +161,7 @@ export function IuranSiswaTab({
                 <div className="grid grid-cols-6 gap-1.5">
                   {BULAN_PENDEK.map((bulan, idx) => {
                     const paid = Boolean(s.pembayaran[idx]);
-                    const isDue = idx <= pengaturan.batasBulanAktif;
+                    const isDue = idx >= mulaiKelas && idx <= pengaturan.batasBulanAktif;
                     return (
                       <div
                         key={bulan}

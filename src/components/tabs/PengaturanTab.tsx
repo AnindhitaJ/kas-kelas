@@ -55,6 +55,9 @@ export function PengaturanTab({
   const [iuranPerBulan, setIuranPerBulan] = useState(
     formatRibuan(String(pengaturan.iuranPerBulan))
   );
+  const [mulaiBulanAktif, setMulaiBulanAktif] = useState(
+    pengaturan.mulaiBulanAktif ?? 0
+  );
   const [batasBulanAktif, setBatasBulanAktif] = useState(
     pengaturan.batasBulanAktif
   );
@@ -69,6 +72,7 @@ export function PengaturanTab({
     setNamaKelas(pengaturan.namaKelas);
     setTahunAjaran(pengaturan.tahunAjaran);
     setIuranPerBulan(formatRibuan(String(pengaturan.iuranPerBulan)));
+    setMulaiBulanAktif(pengaturan.mulaiBulanAktif ?? 0);
     setBatasBulanAktif(pengaturan.batasBulanAktif);
     setAutoBulanAktif(pengaturan.autoBulanAktif !== false);
   }, [pengaturan]);
@@ -87,6 +91,7 @@ export function PengaturanTab({
       namaKelas: namaKelas.trim() || 'Kelas 1A',
       tahunAjaran: tahunAjaran.trim() || '2026/2027',
       iuranPerBulan: Math.max(1000, parseRibuan(iuranPerBulan) || 10000),
+      mulaiBulanAktif,
       autoBulanAktif,
       batasBulanAktif: autoBulanAktif
         ? getAutoBatasBulan(tahunAjaran)
@@ -244,6 +249,23 @@ export function PengaturanTab({
                 className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
               />
             </div>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+              Mulai Tagihan dari
+            </label>
+            <select
+              disabled={readOnly}
+              value={mulaiBulanAktif}
+              onChange={(e) => setMulaiBulanAktif(Number(e.target.value))}
+              className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
+            >
+              {BULAN_PANJANG.map((b, idx) => (
+                <option key={b} value={idx}>
+                  {b}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1">

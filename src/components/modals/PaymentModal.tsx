@@ -6,6 +6,7 @@ import { formatRupiah, getTodayISO } from '../../utils/format';
 interface PaymentModalProps {
   siswa: Siswa | null;
   iuranPerBulan: number;
+  mulaiBulanAktif?: number;
   batasBulanAktif: number;
   onClose: () => void;
   onSave: (siswaId: string, bulanTercentang: number[], tanggalBayar: string) => void;
@@ -14,6 +15,7 @@ interface PaymentModalProps {
 export function PaymentModal({
   siswa,
   iuranPerBulan,
+  mulaiBulanAktif = 0,
   batasBulanAktif,
   onClose,
   onSave,
@@ -37,9 +39,11 @@ export function PaymentModal({
     );
   };
 
+  const mulaiKelas = Math.max(siswa.mulaiBulanTagihan ?? 0, mulaiBulanAktif);
+
   const handleCheckUntilActive = () => {
     const next = new Set(selectedMonths);
-    for (let i = 0; i <= batasBulanAktif; i++) next.add(i);
+    for (let i = mulaiKelas; i <= batasBulanAktif; i++) next.add(i);
     setSelectedMonths(Array.from(next));
   };
 
@@ -120,7 +124,7 @@ export function PaymentModal({
           <div className="grid grid-cols-4 gap-2">
             {BULAN_PENDEK.map((bulan, idx) => {
               const isChecked = selectedMonths.includes(idx);
-              const isDue = idx <= batasBulanAktif;
+              const isDue = idx >= mulaiKelas && idx <= batasBulanAktif;
               return (
                 <button
                   key={bulan}

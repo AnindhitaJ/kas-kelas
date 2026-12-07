@@ -43,7 +43,11 @@ export function BerandaTab({
       .filter((s) => s.aktif)
       .sort((a, b) => a.absen - b.absen)
       .map((s) => {
-        const bulanTunggak = getBulanTunggakanSiswa(s, pengaturan.batasBulanAktif);
+        const bulanTunggak = getBulanTunggakanSiswa(
+          s,
+          pengaturan.batasBulanAktif,
+          pengaturan.mulaiBulanAktif ?? 0
+        );
         return {
           siswa: s,
           bulanTunggak,

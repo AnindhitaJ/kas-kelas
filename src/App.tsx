@@ -312,6 +312,7 @@ export function App() {
           <PaymentModal
             siswa={paySiswa}
             iuranPerBulan={pengaturan.iuranPerBulan}
+            mulaiBulanAktif={pengaturan.mulaiBulanAktif ?? 0}
             batasBulanAktif={pengaturan.batasBulanAktif}
             onClose={() => setPaySiswa(null)}
             onSave={(id, bulan, tgl) => {
@@ -364,6 +365,7 @@ export function App() {
               namaKelas,
               tahunAjaran,
               iuranPerBulan,
+              mulaiBulanAktif,
               copyStudents,
               archiveCurrent,
             }) => {
@@ -375,6 +377,7 @@ export function App() {
                 namaKelas,
                 tahunAjaran,
                 iuranPerBulan,
+                mulaiBulanAktif,
                 batasBulanAktif: getAutoBatasBulan(tahunAjaran),
                 kategoriMasuk: pengaturan.kategoriMasuk,
                 kategoriKeluar: pengaturan.kategoriKeluar,
