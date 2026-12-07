@@ -185,7 +185,7 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-[#FAF8F5]">
-      <div className="max-w-md md:max-w-6xl mx-auto min-h-dvh bg-[#FAF8F5] flex flex-col md:flex-row">
+      <div className="max-w-md md:max-w-4xl lg:max-w-5xl mx-auto min-h-dvh bg-[#FAF8F5] flex flex-col md:flex-row">
         <Sidebar
           activeTab={activeTab}
           onChange={setActiveTab}
