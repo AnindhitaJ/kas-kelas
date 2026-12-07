@@ -24,6 +24,25 @@ import { INITIAL_PENGATURAN, useKasStore } from './store/useKasStore';
 import { getAutoBatasBulan } from './utils/format';
 import { Siswa, TabId } from './types/kas';
 
+const TAB_TITLES: Record<TabId, { title: string; subtitle: string }> = {
+  beranda: {
+    title: 'Ringkasan Kas',
+    subtitle: 'Pantau saldo kas, pemasukan, pengeluaran, dan tunggakan kelas.',
+  },
+  iuran: {
+    title: 'Iuran Siswa',
+    subtitle: 'Kelola pembayaran bulanan siswa dari Juli hingga Juni.',
+  },
+  mutasi: {
+    title: 'Mutasi Kas',
+    subtitle: 'Catatan pemasukan lain, pengeluaran, dan saldo berjalan.',
+  },
+  pengaturan: {
+    title: 'Pengaturan Kelas',
+    subtitle: 'Atur identitas kelas, kategori, arsip tahun ajaran, dan link wali murid.',
+  },
+};
+
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('beranda');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -211,7 +230,7 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-[#FAF8F5]">
-      <div className="max-w-md md:max-w-4xl lg:max-w-5xl mx-auto min-h-dvh bg-[#FAF8F5] flex flex-col md:flex-row">
+      <div className="max-w-md md:max-w-none mx-auto min-h-dvh bg-[#FAF8F5] flex flex-col md:flex-row">
         <Sidebar
           activeTab={activeTab}
           onChange={setActiveTab}
@@ -232,7 +251,23 @@ export function App() {
             </div>
           )}
 
-          <main className="flex-1 px-4 md:px-8 pt-4 md:pt-7 pb-24 md:pb-10">
+          <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-8 pt-4 md:pt-8 pb-24 md:pb-12">
+            {/* Desktop Page Header */}
+            <div className="hidden md:flex items-center justify-between mb-6 pb-4 border-b border-purple-100/80">
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
+                  {TAB_TITLES[activeTab].title}
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {TAB_TITLES[activeTab].subtitle}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#F3E8FF] text-purple-800 border border-purple-200/70">
+                  {pengaturan.namaKelas} &bull; TA {pengaturan.tahunAjaran}
+                </span>
+              </div>
+            </div>
             {activeTab === 'beranda' && (
               <BerandaTab
                 readOnly={urlInfo.readOnly}
