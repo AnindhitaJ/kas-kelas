@@ -172,7 +172,7 @@ export function CreateClassModal({
           <div className="space-y-2">
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">
-                Batas Bulan Aktif
+                Bulan Terakhir Tagihan
               </label>
               <select
                 disabled={autoBulanAktif}

@@ -182,7 +182,7 @@ export function PengaturanTab({
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-              Batas Bulan Aktif
+              Bulan Terakhir Tagihan
             </label>
             <select
               disabled={readOnly || autoBulanAktif}
