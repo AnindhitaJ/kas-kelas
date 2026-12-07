@@ -11,31 +11,43 @@ import {
   LogOut,
   LogIn,
   Cloud,
+  FolderPlus,
+  Archive,
+  ArchiveRestore,
 } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../../lib/firebase';
 import { useKasStore } from '../../store/useKasStore';
 import { BULAN_PANJANG, TipeTransaksi } from '../../types/kas';
-import { formatRibuan, getAutoBatasBulan, parseRibuan } from '../../utils/format';
+import {
+  formatBulanDenganTahun,
+  formatRibuan,
+  getAutoBatasBulan,
+  parseRibuan,
+} from '../../utils/format';
 import { TahunAjaranPicker } from '../TahunAjaranPicker';
 
 interface PengaturanTabProps {
   readOnly?: boolean;
   onToast: (msg: string) => void;
   onOpenAuth: () => void;
+  onOpenCreateClass: () => void;
 }
 
 export function PengaturanTab({
   readOnly,
   onToast,
   onOpenAuth,
+  onOpenCreateClass,
 }: PengaturanTabProps) {
   const {
     mode,
     classId,
+    classList,
     user,
     pengaturan,
     siswa,
+    switchActiveClass,
     updatePengaturan,
     tambahKategori,
     hapusKategori,
@@ -116,6 +128,81 @@ export function PengaturanTab({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      {/* Kelola Kelas & Arsip Tahun Ajaran (Mode Admin Cloud) */}
+      {!readOnly && mode === 'admin' && (
+        <section className="lg:col-span-2 rounded-3xl p-4 bg-white border border-purple-100 shadow-2xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-slate-800">
+                Kelola Kelas &amp; Arsip Tahun Ajaran
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Buat kelas baru saat ganti Tahun Ajaran atau rolling wali kelas agar data lama tetap aman tersimpan.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenCreateClass}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
+            >
+              <FolderPlus className="w-4 h-4" />
+              Buat Kelas / TA Baru
+            </button>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <select
+              value={classId ?? ''}
+              onChange={(e) => switchActiveClass(e.target.value)}
+              className="flex-1 bg-[#FAF8F5] border border-purple-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-300"
+            >
+              {classList.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.namaKelas} &bull; TA {c.tahunAjaran}
+                  {c.arsip ? ' (Arsip)' : ''}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={() => {
+                const nextArsip = !pengaturan.arsip;
+                updatePengaturan({ arsip: nextArsip });
+                onToast(
+                  nextArsip
+                    ? 'Kelas ditandai sebagai Arsip.'
+                    : 'Kelas diaktifkan kembali.'
+                );
+              }}
+              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold border transition cursor-pointer shrink-0 ${
+                pengaturan.arsip
+                  ? 'bg-[#D1FAE5] text-emerald-900 border-emerald-200'
+                  : 'bg-amber-50 text-amber-800 border-amber-200'
+              }`}
+            >
+              {pengaturan.arsip ? (
+                <>
+                  <ArchiveRestore className="w-4 h-4" />
+                  Aktifkan Kembali
+                </>
+              ) : (
+                <>
+                  <Archive className="w-4 h-4" />
+                  Tandai Arsip
+                </>
+              )}
+            </button>
+          </div>
+
+          {pengaturan.arsip && (
+            <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              Kelas ini berstatus Arsip — seluruh riwayat iuran &amp; mutasi tetap tersimpan aman dan masih dapat di-export ke Excel.
+            </p>
+          )}
+        </section>
+      )}
+
       {/* Form Identitas & Iuran Kelas */}
       <form
         onSubmit={handleSaveGeneral}
@@ -180,7 +267,7 @@ export function PengaturanTab({
             >
               {BULAN_PANJANG.map((b, idx) => (
                 <option key={b} value={idx}>
-                  {b}
+                  {formatBulanDenganTahun(idx, tahunAjaran)}
                 </option>
               ))}
             </select>
@@ -201,7 +288,7 @@ export function PengaturanTab({
             >
               {BULAN_PANJANG.map((b, idx) => (
                 <option key={b} value={idx}>
-                  s.d. {b}
+                  s.d. {formatBulanDenganTahun(idx, tahunAjaran)}
                 </option>
               ))}
             </select>

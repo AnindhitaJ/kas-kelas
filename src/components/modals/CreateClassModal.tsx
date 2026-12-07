@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, FolderPlus } from 'lucide-react';
 import {
+  formatBulanDenganTahun,
   formatRibuan,
   getCurrentAcademicYear,
   parseRibuan,
@@ -144,7 +145,7 @@ export function CreateClassModal({
               >
                 {BULAN_PANJANG.map((b, idx) => (
                   <option key={b} value={idx}>
-                    {b}
+                    {formatBulanDenganTahun(idx, tahunAjaran)}
                   </option>
                 ))}
               </select>

@@ -8,7 +8,7 @@ export const BULAN_PANJANG = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
 ] as const;
 
-export type TabId = 'beranda' | 'iuran' | 'mutasi' | 'arsip' | 'pengaturan';
+export type TabId = 'beranda' | 'iuran' | 'mutasi' | 'pengaturan';
 export type AppMode = 'demo' | 'admin' | 'readonly';
 
 export interface CloudUser {

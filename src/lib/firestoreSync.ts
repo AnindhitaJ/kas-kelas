@@ -379,11 +379,3 @@ export async function fsUpdatePengaturan(
     { merge: true }
   );
 }
-
-export async function fsSetClassArsip(
-  classId: string,
-  arsip: boolean
-): Promise<void> {
-  if (!db) return;
-  await updateDoc(doc(db, 'classes', classId), { arsip });
-}

@@ -27,7 +27,6 @@ const NAV_ITEMS: Array<{ id: TabId; label: string; icon: typeof Home }> = [
   { id: 'beranda', label: 'Beranda', icon: Home },
   { id: 'iuran', label: 'Iuran Siswa', icon: Users },
   { id: 'mutasi', label: 'Mutasi Kas', icon: ArrowLeftRight },
-  { id: 'arsip', label: 'Kelas & Arsip', icon: Archive },
   { id: 'pengaturan', label: 'Pengaturan', icon: Settings },
 ];
 

@@ -1,3 +1,5 @@
+import { BULAN_PANJANG } from '../types/kas';
+
 export function formatRupiah(angka: number): string {
   const prefix = angka < 0 ? '-Rp ' : 'Rp ';
   const abs = Math.abs(Math.round(angka));
@@ -71,4 +73,21 @@ export function getAutoBatasBulan(
   if (startYear < currentStartYear) return 11;
   if (startYear > currentStartYear) return 0;
   return getCurrentAcademicMonthIndex(now);
+}
+
+/**
+ * Mengembalikan label bulan + tahun berdasarkan Tahun Ajaran (mis. "Desember 2026", "Januari 2027").
+ */
+export function formatBulanDenganTahun(
+  bulanIdx: number,
+  tahunAjaran: string
+): string {
+  const namaBulan = BULAN_PANJANG[bulanIdx] ?? '';
+  const parts = tahunAjaran.split('/');
+  const startYear = parseInt(parts[0] ?? '', 10);
+  const endYear = parseInt(parts[1] ?? '', 10) || startYear + 1;
+
+  if (Number.isNaN(startYear)) return namaBulan;
+  const year = bulanIdx < 6 ? startYear : endYear;
+  return `${namaBulan} ${year}`;
 }
