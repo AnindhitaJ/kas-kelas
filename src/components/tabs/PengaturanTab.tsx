@@ -16,6 +16,7 @@ import { signOut } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../../lib/firebase';
 import { useKasStore } from '../../store/useKasStore';
 import { BULAN_PANJANG, TipeTransaksi } from '../../types/kas';
+import { formatRibuan, parseRibuan } from '../../utils/format';
 
 interface PengaturanTabProps {
   readOnly?: boolean;
@@ -40,7 +41,7 @@ export function PengaturanTab({ readOnly, onToast, onOpenAuth }: PengaturanTabPr
   const [namaKelas, setNamaKelas] = useState(pengaturan.namaKelas);
   const [tahunAjaran, setTahunAjaran] = useState(pengaturan.tahunAjaran);
   const [iuranPerBulan, setIuranPerBulan] = useState(
-    String(pengaturan.iuranPerBulan)
+    formatRibuan(String(pengaturan.iuranPerBulan))
   );
   const [batasBulanAktif, setBatasBulanAktif] = useState(
     pengaturan.batasBulanAktif
@@ -52,7 +53,7 @@ export function PengaturanTab({ readOnly, onToast, onOpenAuth }: PengaturanTabPr
   useEffect(() => {
     setNamaKelas(pengaturan.namaKelas);
     setTahunAjaran(pengaturan.tahunAjaran);
-    setIuranPerBulan(String(pengaturan.iuranPerBulan));
+    setIuranPerBulan(formatRibuan(String(pengaturan.iuranPerBulan)));
     setBatasBulanAktif(pengaturan.batasBulanAktif);
   }, [pengaturan]);
 
@@ -69,7 +70,7 @@ export function PengaturanTab({ readOnly, onToast, onOpenAuth }: PengaturanTabPr
     updatePengaturan({
       namaKelas: namaKelas.trim() || 'Kelas 1A',
       tahunAjaran: tahunAjaran.trim() || '2026/2027',
-      iuranPerBulan: Math.max(1000, Number(iuranPerBulan) || 10000),
+      iuranPerBulan: Math.max(1000, parseRibuan(iuranPerBulan) || 10000),
       batasBulanAktif,
     });
     onToast('Pengaturan kelas disimpan!');
@@ -137,15 +138,19 @@ export function PengaturanTab({ readOnly, onToast, onOpenAuth }: PengaturanTabPr
             <label className="block text-[11px] font-semibold text-slate-500 mb-1">
               Iuran / Bulan (Rp)
             </label>
-            <input
-              type="number"
-              min={1000}
-              step={500}
-              disabled={readOnly}
-              value={iuranPerBulan}
-              onChange={(e) => setIuranPerBulan(e.target.value)}
-              className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
-            />
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                Rp
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                disabled={readOnly}
+                value={iuranPerBulan}
+                onChange={(e) => setIuranPerBulan(formatRibuan(e.target.value))}
+                className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
+              />
+            </div>
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1">

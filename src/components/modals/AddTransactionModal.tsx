@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { MetodeBayar, TipeTransaksi, Transaksi } from '../../types/kas';
-import { getTodayISO } from '../../utils/format';
+import { formatRibuan, getTodayISO, parseRibuan } from '../../utils/format';
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -39,7 +39,7 @@ export function AddTransactionModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numeric = Number(nominal.replace(/\D/g, ''));
+    const numeric = parseRibuan(nominal);
     if (!numeric || !deskripsi.trim()) return;
 
     onAdd({
@@ -151,16 +151,20 @@ export function AddTransactionModal({
             <label className="block text-xs font-semibold text-slate-600 mb-1">
               Nominal (Rp)
             </label>
-            <input
-              type="number"
-              min={100}
-              step={100}
-              placeholder="50000"
-              value={nominal}
-              onChange={(e) => setNominal(e.target.value)}
-              className="w-full bg-white border border-purple-100 rounded-2xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-purple-300"
-              required
-            />
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
+                Rp
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="50.000"
+                value={nominal}
+                onChange={(e) => setNominal(formatRibuan(e.target.value))}
+                className="w-full bg-white border border-purple-100 rounded-2xl pl-10 pr-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-purple-300"
+                required
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

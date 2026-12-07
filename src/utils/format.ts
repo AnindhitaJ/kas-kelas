@@ -4,6 +4,17 @@ export function formatRupiah(angka: number): string {
   return prefix + abs.toLocaleString('id-ID');
 }
 
+export function formatRibuan(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return '';
+  return Number(digits).toLocaleString('id-ID');
+}
+
+export function parseRibuan(formatted: string): number {
+  const digits = formatted.replace(/\D/g, '');
+  return digits ? Number(digits) : 0;
+}
+
 export function formatTanggalPendek(isoDate: string): string {
   if (!isoDate) return '-';
   const parts = isoDate.split('-');
