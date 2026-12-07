@@ -19,6 +19,7 @@ import { BULAN_PENDEK, Siswa } from '../../types/kas';
 import { formatRupiah } from '../../utils/format';
 import { generateRekapWhatsApp } from '../../utils/whatsapp';
 import { exportKasExcel } from '../../lib/exportExcel';
+import { KasAnalytics } from '../KasAnalytics';
 
 interface BerandaTabProps {
   readOnly?: boolean;
@@ -209,6 +210,14 @@ export function BerandaTab({
           </div>
         </div>
       </section>
+
+      {/* Analisa Keuangan Otomatis */}
+      <KasAnalytics
+        pengaturan={pengaturan}
+        siswa={siswa}
+        transaksi={transaksi}
+        ringkasan={ringkasan}
+      />
 
       {/* Daftar Otomatis Siswa Menunggak */}
       <section className="space-y-2.5 pt-1">
