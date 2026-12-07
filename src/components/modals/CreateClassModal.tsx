@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, FolderPlus } from 'lucide-react';
 import { formatRibuan, parseRibuan } from '../../utils/format';
+import { TahunAjaranPicker } from '../TahunAjaranPicker';
 
 interface CreateClassModalProps {
   isOpen: boolean;
@@ -95,13 +96,9 @@ export function CreateClassModal({
               <label className="block text-xs font-semibold text-slate-600 mb-1">
                 Tahun Ajaran
               </label>
-              <input
-                type="text"
-                placeholder="2027/2028"
+              <TahunAjaranPicker
                 value={tahunAjaran}
-                onChange={(e) => setTahunAjaran(e.target.value)}
-                className="w-full bg-white border border-purple-100 rounded-2xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300"
-                required
+                onChange={setTahunAjaran}
               />
             </div>
           </div>

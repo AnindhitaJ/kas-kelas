@@ -20,6 +20,7 @@ import { auth, isFirebaseConfigured } from '../../lib/firebase';
 import { useKasStore } from '../../store/useKasStore';
 import { BULAN_PANJANG, TipeTransaksi } from '../../types/kas';
 import { formatRibuan, parseRibuan } from '../../utils/format';
+import { TahunAjaranPicker } from '../TahunAjaranPicker';
 
 interface PengaturanTabProps {
   readOnly?: boolean;
@@ -209,12 +210,11 @@ export function PengaturanTab({
             <label className="block text-[11px] font-semibold text-slate-500 mb-1">
               Tahun Ajaran
             </label>
-            <input
-              type="text"
+            <TahunAjaranPicker
+              compact
               disabled={readOnly}
               value={tahunAjaran}
-              onChange={(e) => setTahunAjaran(e.target.value)}
-              className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
+              onChange={setTahunAjaran}
             />
           </div>
         </div>
