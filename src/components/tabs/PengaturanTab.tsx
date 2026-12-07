@@ -1,0 +1,414 @@
+import { useState, useEffect } from 'react';
+import {
+  Save,
+  Plus,
+  X,
+  Share2,
+  Copy,
+  UserCheck,
+  UserX,
+  RotateCcw,
+  LogOut,
+  LogIn,
+  Cloud,
+} from 'lucide-react';
+import { signOut } from 'firebase/auth';
+import { auth, isFirebaseConfigured } from '../../lib/firebase';
+import { useKasStore } from '../../store/useKasStore';
+import { BULAN_PANJANG, TipeTransaksi } from '../../types/kas';
+
+interface PengaturanTabProps {
+  readOnly?: boolean;
+  onToast: (msg: string) => void;
+  onOpenAuth: () => void;
+}
+
+export function PengaturanTab({ readOnly, onToast, onOpenAuth }: PengaturanTabProps) {
+  const {
+    mode,
+    classId,
+    user,
+    pengaturan,
+    siswa,
+    updatePengaturan,
+    tambahKategori,
+    hapusKategori,
+    toggleAktifSiswa,
+    resetDemoData,
+  } = useKasStore();
+
+  const [namaKelas, setNamaKelas] = useState(pengaturan.namaKelas);
+  const [tahunAjaran, setTahunAjaran] = useState(pengaturan.tahunAjaran);
+  const [iuranPerBulan, setIuranPerBulan] = useState(
+    String(pengaturan.iuranPerBulan)
+  );
+  const [batasBulanAktif, setBatasBulanAktif] = useState(
+    pengaturan.batasBulanAktif
+  );
+
+  const [newKatMasuk, setNewKatMasuk] = useState('');
+  const [newKatKeluar, setNewKatKeluar] = useState('');
+
+  useEffect(() => {
+    setNamaKelas(pengaturan.namaKelas);
+    setTahunAjaran(pengaturan.tahunAjaran);
+    setIuranPerBulan(String(pengaturan.iuranPerBulan));
+    setBatasBulanAktif(pengaturan.batasBulanAktif);
+  }, [pengaturan]);
+
+  const shareUrl =
+    typeof window !== 'undefined'
+      ? mode === 'admin' && classId
+        ? `${window.location.origin}${window.location.pathname}?classId=${classId}&token=${pengaturan.shareToken}`
+        : `${window.location.origin}${window.location.pathname}?view=readonly&token=${pengaturan.shareToken}`
+      : `https://kaskelas.app/?view=readonly&token=${pengaturan.shareToken}`;
+
+  const handleSaveGeneral = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (readOnly) return;
+    updatePengaturan({
+      namaKelas: namaKelas.trim() || 'Kelas 1A',
+      tahunAjaran: tahunAjaran.trim() || '2026/2027',
+      iuranPerBulan: Math.max(1000, Number(iuranPerBulan) || 10000),
+      batasBulanAktif,
+    });
+    onToast('Pengaturan kelas disimpan!');
+  };
+
+  const handleAddKat = (tipe: TipeTransaksi) => {
+    if (readOnly) return;
+    const val = tipe === 'masuk' ? newKatMasuk : newKatKeluar;
+    if (!val.trim()) return;
+    tambahKategori(tipe, val);
+    if (tipe === 'masuk') setNewKatMasuk('');
+    else setNewKatKeluar('');
+    onToast('Kategori ditambahkan!');
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      onToast('Link Lihat Saja disalin!');
+    } catch {
+      onToast('Gagal menyalin link.');
+    }
+  };
+
+  const sortedSiswa = [...siswa].sort((a, b) => a.absen - b.absen);
+
+  return (
+    <div className="space-y-4">
+      {/* Form Identitas & Iuran Kelas */}
+      <form
+        onSubmit={handleSaveGeneral}
+        className="rounded-3xl p-4 bg-white border border-purple-100 shadow-2xs space-y-3"
+      >
+        <h2 className="text-sm font-bold text-slate-800">Pengaturan Kelas</h2>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+              Nama Kelas
+            </label>
+            <input
+              type="text"
+              disabled={readOnly}
+              value={namaKelas}
+              onChange={(e) => setNamaKelas(e.target.value)}
+              className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+              Tahun Ajaran
+            </label>
+            <input
+              type="text"
+              disabled={readOnly}
+              value={tahunAjaran}
+              onChange={(e) => setTahunAjaran(e.target.value)}
+              className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+              Iuran / Bulan (Rp)
+            </label>
+            <input
+              type="number"
+              min={1000}
+              step={500}
+              disabled={readOnly}
+              value={iuranPerBulan}
+              onChange={(e) => setIuranPerBulan(e.target.value)}
+              className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+              Batas Bulan Aktif
+            </label>
+            <select
+              disabled={readOnly}
+              value={batasBulanAktif}
+              onChange={(e) => setBatasBulanAktif(Number(e.target.value))}
+              className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-60"
+            >
+              {BULAN_PANJANG.map((b, idx) => (
+                <option key={b} value={idx}>
+                  s.d. {b}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {!readOnly && (
+          <button
+            type="submit"
+            className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition cursor-pointer"
+          >
+            <Save className="w-4 h-4" />
+            Simpan Pengaturan
+          </button>
+        )}
+      </form>
+
+      {/* Kelola Kategori Transaksi */}
+      <section className="rounded-3xl p-4 bg-white border border-purple-100 shadow-2xs space-y-3">
+        <h2 className="text-sm font-bold text-slate-800">Kategori Transaksi</h2>
+
+        {/* Pemasukan */}
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-bold text-emerald-700">Pemasukan Lain</p>
+          <div className="flex flex-wrap gap-1.5">
+            {pengaturan.kategoriMasuk.map((kat) => (
+              <span
+                key={kat}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#D1FAE5]/70 text-emerald-900"
+              >
+                {kat}
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => hapusKategori('masuk', kat)}
+                    className="hover:text-pink-700 cursor-pointer"
+                    aria-label={`Hapus kategori ${kat}`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+          {!readOnly && (
+            <div className="flex gap-1.5 pt-1">
+              <input
+                type="text"
+                placeholder="Tambah kategori masuk..."
+                value={newKatMasuk}
+                onChange={(e) => setNewKatMasuk(e.target.value)}
+                className="flex-1 bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-purple-300"
+              />
+              <button
+                type="button"
+                onClick={() => handleAddKat('masuk')}
+                className="px-3 py-1.5 rounded-xl bg-[#D1FAE5] text-emerald-900 text-xs font-bold cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Pengeluaran */}
+        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+          <p className="text-[11px] font-bold text-pink-700">Pengeluaran</p>
+          <div className="flex flex-wrap gap-1.5">
+            {pengaturan.kategoriKeluar.map((kat) => (
+              <span
+                key={kat}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FCE7F3]/80 text-pink-900"
+              >
+                {kat}
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => hapusKategori('keluar', kat)}
+                    className="hover:text-pink-700 cursor-pointer"
+                    aria-label={`Hapus kategori ${kat}`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+          {!readOnly && (
+            <div className="flex gap-1.5 pt-1">
+              <input
+                type="text"
+                placeholder="Tambah kategori keluar..."
+                value={newKatKeluar}
+                onChange={(e) => setNewKatKeluar(e.target.value)}
+                className="flex-1 bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-purple-300"
+              />
+              <button
+                type="button"
+                onClick={() => handleAddKat('keluar')}
+                className="px-3 py-1.5 rounded-xl bg-[#FCE7F3] text-pink-900 text-xs font-bold cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Kelola / Nonaktifkan Siswa Pindah */}
+      <section className="rounded-3xl p-4 bg-white border border-purple-100 shadow-2xs space-y-2.5">
+        <div>
+          <h2 className="text-sm font-bold text-slate-800">
+            Status Siswa (Aktif / Pindah)
+          </h2>
+          <p className="text-[11px] text-slate-500">
+            Nonaktifkan siswa yang pindah agar tidak dihitung dalam tunggakan.
+          </p>
+        </div>
+
+        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+          {sortedSiswa.map((s) => (
+            <div
+              key={s.id}
+              className="flex items-center justify-between py-2 px-3 rounded-xl bg-[#FAF8F5] border border-slate-100"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[11px] font-bold text-purple-700 w-5">
+                  #{s.absen}
+                </span>
+                <span
+                  className={`text-xs font-semibold truncate ${
+                    s.aktif ? 'text-slate-800' : 'text-slate-400 line-through'
+                  }`}
+                >
+                  {s.nama}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                disabled={readOnly}
+                onClick={() => toggleAktifSiswa(s.id)}
+                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full transition cursor-pointer disabled:opacity-60 ${
+                  s.aktif
+                    ? 'bg-[#D1FAE5] text-emerald-800'
+                    : 'bg-slate-200 text-slate-600'
+                }`}
+              >
+                {s.aktif ? (
+                  <>
+                    <UserCheck className="w-3 h-3" />
+                    Aktif
+                  </>
+                ) : (
+                  <>
+                    <UserX className="w-3 h-3" />
+                    Pindah
+                  </>
+                )}
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Bagikan Link Lihat Saja */}
+      <section className="rounded-3xl p-4 bg-gradient-to-br from-[#F3E8FF] to-[#DBEAFE] border border-purple-200/70 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <Share2 className="w-4 h-4 text-purple-700" />
+          <h2 className="text-sm font-bold text-slate-800">
+            Bagikan Link Lihat Saja
+          </h2>
+        </div>
+        <p className="text-[11px] text-slate-600">
+          Wali murid dapat memantau saldo kas dan status iuran tanpa bisa mengubah data.
+        </p>
+        <div className="flex items-center gap-2 bg-white/90 rounded-2xl p-2 border border-purple-200/60">
+          <input
+            type="text"
+            readOnly
+            value={shareUrl}
+            className="flex-1 bg-transparent text-[11px] font-medium text-slate-600 focus:outline-none truncate px-1"
+          />
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold shrink-0 transition cursor-pointer"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            Salin Link
+          </button>
+        </div>
+      </section>
+
+      {/* Akun & Mode Sinkronisasi */}
+      {!readOnly && (
+        <section className="rounded-3xl p-4 bg-white border border-purple-100 shadow-2xs flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <Cloud className="w-4 h-4 text-purple-600 shrink-0" />
+              {mode === 'admin' && user ? 'Mode Admin (Cloud)' : 'Mode Demo (Lokal)'}
+            </p>
+            <p className="text-[11px] text-slate-500 truncate mt-0.5">
+              {mode === 'admin' && user
+                ? user.email ?? user.displayName ?? 'Tersinkron ke Firestore'
+                : isFirebaseConfigured
+                  ? 'Masuk untuk sinkronisasi real-time antar perangkat'
+                  : 'Isi .env Firebase untuk mengaktifkan mode cloud'}
+            </p>
+          </div>
+          {mode === 'admin' && user && auth ? (
+            <button
+              type="button"
+              onClick={() => {
+                void signOut(auth!);
+                onToast('Keluar dari akun admin.');
+              }}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold border border-pink-200 shrink-0 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Keluar
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F3E8FF] text-purple-800 text-xs font-bold border border-purple-200 shrink-0 cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              Masuk
+            </button>
+          )}
+        </section>
+      )}
+
+      {/* Reset Demo Data */}
+      {!readOnly && mode === 'demo' && (
+        <button
+          type="button"
+          onClick={() => {
+            resetDemoData();
+            onToast('Data demo berhasil direset!');
+          }}
+          className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-500 hover:text-slate-700 text-xs font-semibold transition cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          Reset Data Demo Awal
+        </button>
+      )}
+    </div>
+  );
+}

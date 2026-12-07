@@ -1,0 +1,291 @@
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { Header } from './components/Header';
+import { BottomNav } from './components/BottomNav';
+import { Toast } from './components/Toast';
+import { BerandaTab } from './components/tabs/BerandaTab';
+import { IuranSiswaTab } from './components/tabs/IuranSiswaTab';
+import { MutasiKasTab } from './components/tabs/MutasiKasTab';
+import { PengaturanTab } from './components/tabs/PengaturanTab';
+import { PaymentModal } from './components/modals/PaymentModal';
+import { AddStudentModal } from './components/modals/AddStudentModal';
+import { AddTransactionModal } from './components/modals/AddTransactionModal';
+import { AuthModal } from './components/modals/AuthModal';
+import { auth, isFirebaseConfigured } from './lib/firebase';
+import { findOrCreateAdminClass, subscribeToClass } from './lib/firestoreSync';
+import { INITIAL_PENGATURAN, useKasStore } from './store/useKasStore';
+import { Siswa, TabId } from './types/kas';
+
+export function App() {
+  const [activeTab, setActiveTab] = useState<TabId>('beranda');
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [paySiswa, setPaySiswa] = useState<Siswa | null>(null);
+  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
+  const [isAddTxOpen, setIsAddTxOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+
+  const {
+    pengaturan,
+    siswa,
+    syncError,
+    setCloudSession,
+    applyCloudPengaturan,
+    applyCloudStudents,
+    applyCloudTransactions,
+    setPembayaranSiswa,
+    tambahSiswaSatuan,
+    tambahSiswaMassal,
+    tambahTransaksi,
+    resetDemoData,
+  } = useKasStore();
+
+  const urlInfo = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { readOnly: false, classId: null as string | null, token: null as string | null };
+    }
+    const params = new URLSearchParams(window.location.search);
+    const classId = params.get('classId');
+    const token = params.get('token');
+    const viewReadonly = params.get('view') === 'readonly';
+    return {
+      readOnly: Boolean(viewReadonly || (classId && token)),
+      classId,
+      token,
+    };
+  }, []);
+
+  useEffect(() => {
+    // Mode 3: Lihat Saja (Read-Only) via URL ?classId=...&token=...
+    if (urlInfo.classId && urlInfo.token && isFirebaseConfigured) {
+      setCloudSession({
+        mode: 'readonly',
+        classId: urlInfo.classId,
+        user: null,
+        syncStatus: 'loading',
+      });
+
+      const unsub = subscribeToClass(urlInfo.classId, urlInfo.token, {
+        onPengaturan: applyCloudPengaturan,
+        onStudentsAndPayments: applyCloudStudents,
+        onTransactions: applyCloudTransactions,
+        onError: (msg) =>
+          setCloudSession({
+            mode: 'readonly',
+            classId: urlInfo.classId,
+            user: null,
+            syncStatus: 'error',
+            syncError: msg,
+          }),
+      });
+
+      return () => unsub();
+    }
+
+    // Mode 1: Demo / Lokal jika Firebase belum dikonfigurasi
+    if (!isFirebaseConfigured || !auth) {
+      setCloudSession({
+        mode: 'demo',
+        classId: null,
+        user: null,
+        syncStatus: 'idle',
+      });
+      return;
+    }
+
+    // Mode 2: Admin (Bendahara) dengan Firebase Auth + Firestore real-time
+    let unsubClass = () => {};
+    const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
+      unsubClass();
+      if (!fbUser) {
+        setCloudSession({
+          mode: 'demo',
+          classId: null,
+          user: null,
+          syncStatus: 'idle',
+        });
+        resetDemoData();
+        return;
+      }
+
+      const cloudUser = {
+        uid: fbUser.uid,
+        email: fbUser.email,
+        displayName: fbUser.displayName,
+      };
+
+      setCloudSession({
+        mode: 'admin',
+        classId: null,
+        user: cloudUser,
+        syncStatus: 'loading',
+      });
+
+      try {
+        const adminClassId = await findOrCreateAdminClass(
+          fbUser.uid,
+          INITIAL_PENGATURAN
+        );
+        setCloudSession({
+          mode: 'admin',
+          classId: adminClassId,
+          user: cloudUser,
+          syncStatus: 'loading',
+        });
+
+        unsubClass = subscribeToClass(adminClassId, null, {
+          onPengaturan: applyCloudPengaturan,
+          onStudentsAndPayments: applyCloudStudents,
+          onTransactions: applyCloudTransactions,
+          onError: (msg) =>
+            setCloudSession({
+              mode: 'admin',
+              classId: adminClassId,
+              user: cloudUser,
+              syncStatus: 'error',
+              syncError: msg,
+            }),
+        });
+      } catch (err) {
+        setCloudSession({
+          mode: 'admin',
+          classId: null,
+          user: cloudUser,
+          syncStatus: 'error',
+          syncError: err instanceof Error ? err.message : 'Gagal memuat kelas.',
+        });
+      }
+    });
+
+    return () => {
+      unsubClass();
+      unsubAuth();
+    };
+  }, [
+    urlInfo.classId,
+    urlInfo.token,
+    setCloudSession,
+    applyCloudPengaturan,
+    applyCloudStudents,
+    applyCloudTransactions,
+    resetDemoData,
+  ]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => {
+      setToastMsg((curr) => (curr === msg ? null : curr));
+    }, 2600);
+  }, []);
+
+  const nextAbsenDefault = useMemo(
+    () => siswa.reduce((max, s) => Math.max(max, s.absen), 0) + 1,
+    [siswa]
+  );
+
+  return (
+    <div className="min-h-dvh bg-[#FAF8F5] sm:bg-purple-50/40">
+      <div className="max-w-md mx-auto min-h-dvh bg-[#FAF8F5] flex flex-col sm:border-x sm:border-purple-100/80 sm:shadow-sm">
+        <Header
+          readOnly={urlInfo.readOnly}
+          onOpenAuth={() => setIsAuthOpen(true)}
+        />
+
+        {syncError && (
+          <div className="mx-4 mt-3 px-3.5 py-2.5 rounded-2xl bg-[#FCE7F3] border border-pink-200 text-xs font-semibold text-pink-900">
+            {syncError}
+          </div>
+        )}
+
+        <main className="flex-1 px-4 pt-4 pb-24">
+          {activeTab === 'beranda' && (
+            <BerandaTab
+              readOnly={urlInfo.readOnly}
+              onToast={showToast}
+              onSelectSiswaForPay={(s) => setPaySiswa(s)}
+            />
+          )}
+
+          {activeTab === 'iuran' && (
+            <IuranSiswaTab
+              readOnly={urlInfo.readOnly}
+              onSelectSiswaForPay={(s) => setPaySiswa(s)}
+              onOpenAddStudent={() => setIsAddStudentOpen(true)}
+            />
+          )}
+
+          {activeTab === 'mutasi' && (
+            <MutasiKasTab
+              readOnly={urlInfo.readOnly}
+              onOpenAddTransaction={() => setIsAddTxOpen(true)}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'pengaturan' && (
+            <PengaturanTab
+              readOnly={urlInfo.readOnly}
+              onToast={showToast}
+              onOpenAuth={() => setIsAuthOpen(true)}
+            />
+          )}
+        </main>
+
+        <BottomNav activeTab={activeTab} onChange={setActiveTab} />
+      </div>
+
+      {/* Modals */}
+      {!urlInfo.readOnly && (
+        <>
+          <PaymentModal
+            siswa={paySiswa}
+            iuranPerBulan={pengaturan.iuranPerBulan}
+            batasBulanAktif={pengaturan.batasBulanAktif}
+            onClose={() => setPaySiswa(null)}
+            onSave={(id, bulan, tgl) => {
+              setPembayaranSiswa(id, bulan, tgl);
+              showToast('Pembayaran iuran diperbarui!');
+            }}
+          />
+
+          <AddStudentModal
+            isOpen={isAddStudentOpen}
+            nextAbsenDefault={nextAbsenDefault}
+            onClose={() => setIsAddStudentOpen(false)}
+            onAddSingle={(absen, nama) => {
+              tambahSiswaSatuan(absen, nama);
+              showToast(`${nama} berhasil ditambahkan!`);
+            }}
+            onAddBulk={(raw) => {
+              const count = tambahSiswaMassal(raw);
+              if (count > 0) {
+                showToast(`${count} siswa berhasil ditambahkan!`);
+              }
+              return count;
+            }}
+          />
+
+          <AddTransactionModal
+            isOpen={isAddTxOpen}
+            kategoriMasuk={pengaturan.kategoriMasuk}
+            kategoriKeluar={pengaturan.kategoriKeluar}
+            onClose={() => setIsAddTxOpen(false)}
+            onAdd={(data) => {
+              tambahTransaksi(data);
+              showToast('Transaksi berhasil dicatat!');
+            }}
+          />
+
+          <AuthModal
+            isOpen={isAuthOpen}
+            onClose={() => setIsAuthOpen(false)}
+            onSuccess={showToast}
+          />
+        </>
+      )}
+
+      <Toast message={toastMsg} />
+    </div>
+  );
+}
+
+export default App;
