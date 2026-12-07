@@ -7,6 +7,7 @@ import { Toast } from './components/Toast';
 import { BerandaTab } from './components/tabs/BerandaTab';
 import { IuranSiswaTab } from './components/tabs/IuranSiswaTab';
 import { MutasiKasTab } from './components/tabs/MutasiKasTab';
+import { ArsipTab } from './components/tabs/ArsipTab';
 import { PengaturanTab } from './components/tabs/PengaturanTab';
 import { PaymentModal } from './components/modals/PaymentModal';
 import { AddStudentModal } from './components/modals/AddStudentModal';
@@ -37,9 +38,13 @@ const TAB_TITLES: Record<TabId, { title: string; subtitle: string }> = {
     title: 'Mutasi Kas',
     subtitle: 'Catatan pemasukan lain, pengeluaran, dan saldo berjalan.',
   },
+  arsip: {
+    title: 'Arsip & Kelas',
+    subtitle: 'Kelola kelas aktif, buat tahun ajaran baru, dan buka arsip kelas lama.',
+  },
   pengaturan: {
     title: 'Pengaturan Kelas',
-    subtitle: 'Atur identitas kelas, kategori, arsip tahun ajaran, dan link wali murid.',
+    subtitle: 'Atur identitas kelas, kategori, dan link lihat saja untuk wali murid.',
   },
 };
 
@@ -292,12 +297,20 @@ export function App() {
               />
             )}
 
+            {activeTab === 'arsip' && (
+              <ArsipTab
+                readOnly={urlInfo.readOnly}
+                onToast={showToast}
+                onOpenCreateClass={() => setIsCreateClassOpen(true)}
+                onOpenClassDetail={() => setActiveTab('beranda')}
+              />
+            )}
+
             {activeTab === 'pengaturan' && (
               <PengaturanTab
                 readOnly={urlInfo.readOnly}
                 onToast={showToast}
                 onOpenAuth={() => setIsAuthOpen(true)}
-                onOpenCreateClass={() => setIsCreateClassOpen(true)}
               />
             )}
           </main>

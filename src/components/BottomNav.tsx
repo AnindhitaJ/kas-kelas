@@ -1,4 +1,4 @@
-import { Home, Users, ArrowLeftRight, Settings } from 'lucide-react';
+import { Home, Users, ArrowLeftRight, Archive, Settings } from 'lucide-react';
 import { TabId } from '../types/kas';
 
 interface BottomNavProps {
@@ -8,9 +8,10 @@ interface BottomNavProps {
 
 const NAV_ITEMS: Array<{ id: TabId; label: string; icon: typeof Home }> = [
   { id: 'beranda', label: 'Beranda', icon: Home },
-  { id: 'iuran', label: 'Iuran Siswa', icon: Users },
-  { id: 'mutasi', label: 'Mutasi Kas', icon: ArrowLeftRight },
-  { id: 'pengaturan', label: 'Pengaturan', icon: Settings },
+  { id: 'iuran', label: 'Iuran', icon: Users },
+  { id: 'mutasi', label: 'Mutasi', icon: ArrowLeftRight },
+  { id: 'arsip', label: 'Arsip', icon: Archive },
+  { id: 'pengaturan', label: 'Setelan', icon: Settings },
 ];
 
 export function BottomNav({ activeTab, onChange }: BottomNavProps) {
@@ -19,7 +20,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
       aria-label="Navigasi Utama"
       className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-purple-100 px-2 py-1.5 z-30"
     >
-      <div className="grid grid-cols-4 gap-1">
+      <div className="grid grid-cols-5 gap-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
