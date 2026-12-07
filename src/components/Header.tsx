@@ -11,7 +11,7 @@ export function Header({ readOnly, onOpenAuth }: HeaderProps) {
   const { pengaturan, mode, user } = useKasStore();
 
   return (
-    <header className="sticky top-0 z-20 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-purple-100/80 px-4 py-3">
+    <header className="md:hidden sticky top-0 z-20 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-purple-100/80 px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-2xl bg-[#F3E8FF] border border-purple-200 flex items-center justify-center text-purple-700 shadow-xs shrink-0">

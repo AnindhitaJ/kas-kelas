@@ -17,7 +17,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
   return (
     <nav
       aria-label="Navigasi Utama"
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-purple-100 px-2 py-1.5 z-30"
+      className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-purple-100 px-2 py-1.5 z-30"
     >
       <div className="grid grid-cols-4 gap-1">
         {NAV_ITEMS.map((item) => {

@@ -65,65 +65,67 @@ export function MutasiKasTab({
   }, [transaksiWithSaldo, filterKategori, filterMetode]);
 
   return (
-    <div className="space-y-3.5">
-      {/* Header Summary + CTA */}
-      <div className="rounded-2xl p-4 bg-gradient-to-r from-[#F3E8FF] to-[#DBEAFE] border border-purple-200/70 flex items-center justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold text-purple-900/75">
-            Saldo Kas Saat Ini
-          </p>
-          <p className="text-xl font-extrabold text-slate-800">
-            {formatRupiah(ringkasan.saldoKasSaatIni)}
-          </p>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {/* Header Summary + CTA */}
+        <div className="rounded-2xl p-4 bg-gradient-to-r from-[#F3E8FF] to-[#DBEAFE] border border-purple-200/70 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold text-purple-900/75">
+              Saldo Kas Saat Ini
+            </p>
+            <p className="text-xl font-extrabold text-slate-800">
+              {formatRupiah(ringkasan.saldoKasSaatIni)}
+            </p>
+          </div>
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={onOpenAddTransaction}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition shrink-0 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Catat Transaksi
+            </button>
+          )}
         </div>
-        {!readOnly && (
-          <button
-            type="button"
-            onClick={onOpenAddTransaction}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition shrink-0 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Catat Transaksi
-          </button>
-        )}
-      </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-2xl p-3 border border-purple-100 space-y-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-          <Filter className="w-3.5 h-3.5 text-purple-600" />
-          Filter Mutasi
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <select
-            value={filterKategori}
-            onChange={(e) => setFilterKategori(e.target.value)}
-            className="bg-[#FAF8F5] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-300"
-          >
-            <option value="semua">Semua Kategori</option>
-            {allKategori.map((k) => (
-              <option key={k} value={k}>
-                {k}
-              </option>
-            ))}
-          </select>
+        {/* Filters */}
+        <div className="bg-white rounded-2xl p-3 border border-purple-100 space-y-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+            <Filter className="w-3.5 h-3.5 text-purple-600" />
+            Filter Mutasi
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={filterKategori}
+              onChange={(e) => setFilterKategori(e.target.value)}
+              className="bg-[#FAF8F5] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-300"
+            >
+              <option value="semua">Semua Kategori</option>
+              {allKategori.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
 
-          <select
-            value={filterMetode}
-            onChange={(e) => setFilterMetode(e.target.value)}
-            className="bg-[#FAF8F5] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-300"
-          >
-            <option value="semua">Semua Metode</option>
-            <option value="Cash">Cash</option>
-            <option value="Transfer">Transfer</option>
-          </select>
+            <select
+              value={filterMetode}
+              onChange={(e) => setFilterMetode(e.target.value)}
+              className="bg-[#FAF8F5] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-300"
+            >
+              <option value="semua">Semua Metode</option>
+              <option value="Cash">Cash</option>
+              <option value="Transfer">Transfer</option>
+            </select>
+          </div>
         </div>
       </div>
 
       {/* Transaction List */}
-      <div className="space-y-2.5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl p-6 bg-white border border-purple-100 text-center text-xs text-slate-500">
+          <div className="lg:col-span-2 rounded-2xl p-6 bg-white border border-purple-100 text-center text-xs text-slate-500">
             Belum ada transaksi yang sesuai filter.
           </div>
         ) : (

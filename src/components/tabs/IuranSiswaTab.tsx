@@ -91,9 +91,9 @@ export function IuranSiswaTab({
       </div>
 
       {/* Student Cards */}
-      <div className="space-y-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {sortedSiswa.length === 0 ? (
-          <div className="rounded-2xl p-6 bg-white border border-purple-100 text-center text-xs text-slate-500">
+          <div className="md:col-span-2 rounded-2xl p-6 bg-white border border-purple-100 text-center text-xs text-slate-500">
             Tidak ada siswa yang sesuai filter.
           </div>
         ) : (

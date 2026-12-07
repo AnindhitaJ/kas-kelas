@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
+import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
 import { BerandaTab } from './components/tabs/BerandaTab';
 import { IuranSiswaTab } from './components/tabs/IuranSiswaTab';
@@ -183,52 +184,61 @@ export function App() {
   );
 
   return (
-    <div className="min-h-dvh bg-[#FAF8F5] sm:bg-purple-50/40">
-      <div className="max-w-md mx-auto min-h-dvh bg-[#FAF8F5] flex flex-col sm:border-x sm:border-purple-100/80 sm:shadow-sm">
-        <Header
+    <div className="min-h-dvh bg-[#FAF8F5]">
+      <div className="max-w-md md:max-w-6xl mx-auto min-h-dvh bg-[#FAF8F5] flex flex-col md:flex-row">
+        <Sidebar
+          activeTab={activeTab}
+          onChange={setActiveTab}
           readOnly={urlInfo.readOnly}
           onOpenAuth={() => setIsAuthOpen(true)}
         />
 
-        {syncError && (
-          <div className="mx-4 mt-3 px-3.5 py-2.5 rounded-2xl bg-[#FCE7F3] border border-pink-200 text-xs font-semibold text-pink-900">
-            {syncError}
-          </div>
-        )}
+        <div className="flex-1 flex flex-col min-w-0">
+          <Header
+            readOnly={urlInfo.readOnly}
+            onOpenAuth={() => setIsAuthOpen(true)}
+          />
 
-        <main className="flex-1 px-4 pt-4 pb-24">
-          {activeTab === 'beranda' && (
-            <BerandaTab
-              readOnly={urlInfo.readOnly}
-              onToast={showToast}
-              onSelectSiswaForPay={(s) => setPaySiswa(s)}
-            />
+          {syncError && (
+            <div className="mx-4 md:mx-8 mt-3 px-3.5 py-2.5 rounded-2xl bg-[#FCE7F3] border border-pink-200 text-xs font-semibold text-pink-900">
+              {syncError}
+            </div>
           )}
 
-          {activeTab === 'iuran' && (
-            <IuranSiswaTab
-              readOnly={urlInfo.readOnly}
-              onSelectSiswaForPay={(s) => setPaySiswa(s)}
-              onOpenAddStudent={() => setIsAddStudentOpen(true)}
-            />
-          )}
+          <main className="flex-1 px-4 md:px-8 pt-4 md:pt-7 pb-24 md:pb-10">
+            {activeTab === 'beranda' && (
+              <BerandaTab
+                readOnly={urlInfo.readOnly}
+                onToast={showToast}
+                onSelectSiswaForPay={(s) => setPaySiswa(s)}
+              />
+            )}
 
-          {activeTab === 'mutasi' && (
-            <MutasiKasTab
-              readOnly={urlInfo.readOnly}
-              onOpenAddTransaction={() => setIsAddTxOpen(true)}
-              onToast={showToast}
-            />
-          )}
+            {activeTab === 'iuran' && (
+              <IuranSiswaTab
+                readOnly={urlInfo.readOnly}
+                onSelectSiswaForPay={(s) => setPaySiswa(s)}
+                onOpenAddStudent={() => setIsAddStudentOpen(true)}
+              />
+            )}
 
-          {activeTab === 'pengaturan' && (
-            <PengaturanTab
-              readOnly={urlInfo.readOnly}
-              onToast={showToast}
-              onOpenAuth={() => setIsAuthOpen(true)}
-            />
-          )}
-        </main>
+            {activeTab === 'mutasi' && (
+              <MutasiKasTab
+                readOnly={urlInfo.readOnly}
+                onOpenAddTransaction={() => setIsAddTxOpen(true)}
+                onToast={showToast}
+              />
+            )}
+
+            {activeTab === 'pengaturan' && (
+              <PengaturanTab
+                readOnly={urlInfo.readOnly}
+                onToast={showToast}
+                onOpenAuth={() => setIsAuthOpen(true)}
+              />
+            )}
+          </main>
+        </div>
 
         <BottomNav activeTab={activeTab} onChange={setActiveTab} />
       </div>

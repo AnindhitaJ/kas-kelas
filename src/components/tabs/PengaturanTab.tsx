@@ -97,7 +97,7 @@ export function PengaturanTab({ readOnly, onToast, onOpenAuth }: PengaturanTabPr
   const sortedSiswa = [...siswa].sort((a, b) => a.absen - b.absen);
 
   return (
-    <div className="space-y-4">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
       {/* Form Identitas & Iuran Kelas */}
       <form
         onSubmit={handleSaveGeneral}
