@@ -7,11 +7,7 @@ import {
   Copy,
   UserCheck,
   UserX,
-  LogOut,
-  Cloud,
 } from 'lucide-react';
-import { signOut } from 'firebase/auth';
-import { auth } from '../../lib/firebase';
 import { useKasStore } from '../../store/useKasStore';
 import { BULAN_PANJANG, TipeTransaksi } from '../../types/kas';
 import {
@@ -34,7 +30,6 @@ export function PengaturanTab({
   const {
     mode,
     classId,
-    user,
     pengaturan,
     siswa,
     updatePengaturan,
@@ -407,31 +402,6 @@ export function PengaturanTab({
         </div>
       </section>
 
-      {/* Akun & Mode Sinkronisasi */}
-      {!readOnly && user && auth && (
-        <section className="rounded-3xl p-4 bg-white border border-purple-100 shadow-2xs flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <Cloud className="w-4 h-4 text-purple-600 shrink-0" />
-              Akun Admin Cloud
-            </p>
-            <p className="text-[11px] text-slate-500 truncate mt-0.5">
-              {user.email ?? user.displayName ?? 'Tersinkron ke Firestore'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              void signOut(auth!);
-              onToast('Keluar dari akun admin.');
-            }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold border border-pink-200 shrink-0 cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            Keluar
-          </button>
-        </section>
-      )}
     </div>
   );
 }
