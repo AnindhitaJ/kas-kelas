@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { X, LogIn, Mail, Lock, Sparkles } from 'lucide-react';
+import { X, Mail, Lock, Sparkles } from 'lucide-react';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signInWithPopup,
 } from 'firebase/auth';
-import { auth, googleProvider, isFirebaseConfigured } from '../../lib/firebase';
+import { auth, isFirebaseConfigured } from '../../lib/firebase';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -21,21 +20,6 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
-
-  const handleGoogle = async () => {
-    if (!auth || !googleProvider) return;
-    setError(null);
-    setLoading(true);
-    try {
-      await signInWithPopup(auth, googleProvider);
-      onSuccess('Berhasil masuk dengan Google!');
-      onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal masuk dengan Google.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,22 +78,6 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
           </div>
         ) : (
           <div className="space-y-4">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleGoogle}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-white hover:bg-purple-50 text-slate-800 font-bold text-xs border border-purple-200 shadow-2xs transition cursor-pointer disabled:opacity-60"
-            >
-              <LogIn className="w-4 h-4 text-purple-600" />
-              Lanjutkan dengan Google
-            </button>
-
-            <div className="flex items-center gap-2 text-[11px] text-slate-400">
-              <span className="flex-1 h-px bg-slate-200" />
-              <span>atau dengan email</span>
-              <span className="flex-1 h-px bg-slate-200" />
-            </div>
-
             <form onSubmit={handleEmailSubmit} className="space-y-3">
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

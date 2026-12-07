@@ -2,7 +2,6 @@ import { initializeApp, FirebaseApp } from 'firebase/app';
 import {
   getAuth,
   Auth,
-  GoogleAuthProvider,
 } from 'firebase/auth';
 import {
   initializeFirestore,
@@ -28,12 +27,10 @@ export const isFirebaseConfigured = Boolean(
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
-let googleProvider: GoogleAuthProvider | null = null;
 
 if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
-  googleProvider = new GoogleAuthProvider();
   db = initializeFirestore(app, {
     localCache: persistentLocalCache({
       tabManager: persistentMultipleTabManager(),
@@ -41,4 +38,4 @@ if (isFirebaseConfigured) {
   });
 }
 
-export { app, auth, db, googleProvider };
+export { app, auth, db };
