@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { X, FolderPlus } from 'lucide-react';
 import {
   formatRibuan,
-  getAutoBatasBulan,
   getCurrentAcademicYear,
   parseRibuan,
 } from '../../utils/format';
@@ -36,10 +35,7 @@ export function CreateClassModal({
   const initialTA = getCurrentAcademicYear();
   const [namaKelas, setNamaKelas] = useState('');
   const [tahunAjaran, setTahunAjaran] = useState(initialTA);
-  const [mulaiBulanAktif, setMulaiBulanAktif] = useState(
-    getAutoBatasBulan(initialTA)
-  );
-  const [mulaiManual, setMulaiManual] = useState(false);
+  const [mulaiBulanAktif, setMulaiBulanAktif] = useState(0); // Default: Juli
   const [iuran, setIuran] = useState(formatRibuan(String(defaultIuran)));
   const [copyStudents, setCopyStudents] = useState(false);
   const [archiveCurrent, setArchiveCurrent] = useState(true);
@@ -61,7 +57,7 @@ export function CreateClassModal({
         archiveCurrent,
       });
       setNamaKelas('');
-      setMulaiManual(false);
+      setMulaiBulanAktif(0);
       onClose();
     } finally {
       setLoading(false);
@@ -112,12 +108,7 @@ export function CreateClassModal({
               </label>
               <TahunAjaranPicker
                 value={tahunAjaran}
-                onChange={(ta) => {
-                  setTahunAjaran(ta);
-                  if (!mulaiManual) {
-                    setMulaiBulanAktif(getAutoBatasBulan(ta));
-                  }
-                }}
+                onChange={setTahunAjaran}
               />
             </div>
           </div>
@@ -144,14 +135,11 @@ export function CreateClassModal({
 
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">
-                Mulai Tagihan dari
+                Mulai Tagihan dari Bulan
               </label>
               <select
                 value={mulaiBulanAktif}
-                onChange={(e) => {
-                  setMulaiBulanAktif(Number(e.target.value));
-                  setMulaiManual(true);
-                }}
+                onChange={(e) => setMulaiBulanAktif(Number(e.target.value))}
                 className="w-full bg-white border border-purple-100 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-300"
               >
                 {BULAN_PANJANG.map((b, idx) => (

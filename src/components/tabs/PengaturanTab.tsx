@@ -252,7 +252,7 @@ export function PengaturanTab({
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-              Mulai Tagihan dari
+              Mulai Tagihan dari Bulan
             </label>
             <select
               disabled={readOnly}
