@@ -71,9 +71,26 @@ export function LoginScreen() {
       <div className="pointer-events-none fixed -top-28 -left-28 w-80 h-80 rounded-full bg-[#F3E8FF]/70 blur-3xl" />
       <div className="pointer-events-none fixed -bottom-28 -right-28 w-96 h-96 rounded-full bg-[#DBEAFE]/70 blur-3xl" />
 
-      <div className="relative w-full max-w-md md:max-w-4xl bg-white/90 backdrop-blur-md rounded-3xl border border-purple-100 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
-        {/* Left Branding & Features */}
-        <div className="md:col-span-6 p-6 md:p-9 bg-gradient-to-br from-[#F3E8FF] via-[#EDE9FE] to-[#DBEAFE] flex flex-col justify-between gap-6">
+      <div className="relative w-full max-w-md md:max-w-4xl bg-white/95 backdrop-blur-md rounded-3xl border border-purple-100 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        {/* Mobile Compact Brand Header */}
+        <div className="md:hidden px-6 pt-6 pb-5 bg-gradient-to-br from-[#F3E8FF] via-[#EDE9FE] to-[#DBEAFE] border-b border-purple-100/70">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-xs shrink-0">
+              <Wallet className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-extrabold text-slate-800 leading-tight">
+                KasKelas
+              </h1>
+              <p className="text-xs text-slate-600 font-medium">
+                Catat kas &amp; iuran kelas lebih rapi
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Left Branding & Features */}
+        <div className="hidden md:flex md:col-span-6 p-9 bg-gradient-to-br from-[#F3E8FF] via-[#EDE9FE] to-[#DBEAFE] flex-col justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-2.5 bg-white/80 backdrop-blur-xs px-3.5 py-2 rounded-2xl border border-white shadow-2xs">
               <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center">
@@ -124,11 +141,11 @@ export function LoginScreen() {
 
         {/* Right Auth Form */}
         <div className="md:col-span-6 p-6 md:p-9 flex flex-col justify-center">
-          <div className="mb-5">
-            <h2 className="text-xl font-extrabold text-slate-800">
+          <div className="mb-4 md:mb-5">
+            <h2 className="text-lg md:text-xl font-extrabold text-slate-800">
               {isRegister ? 'Buat Akun Bendahara' : 'Masuk ke KasKelas'}
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-0.5 md:mt-1">
               {isRegister
                 ? 'Daftarkan email Anda untuk mulai mengelola kas kelas.'
                 : 'Masuk dengan akun wali kelas / bendahara Anda.'}
