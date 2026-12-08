@@ -249,7 +249,7 @@ export async function exportKasExcel(
   const wsMutasi = wb.addWorksheet('Laporan Pengeluaran');
   addSheetBanner(
     wsMutasi,
-    `LAPORAN MUTASI & PENGELUARAN KAS - ${pengaturan.namaKelas.toUpperCase()}`,
+    `LAPORAN TRANSAKSI & PENGELUARAN KAS - ${pengaturan.namaKelas.toUpperCase()}`,
     headerStamp,
     9
   );

@@ -210,7 +210,7 @@ export function KasAnalytics({
               : 'Belum ada pengeluaran'}
           </p>
           <p className="text-[11px] text-slate-500">
-            Mutasi Cash: {formatRupiah(analytics.totalCash)} &bull; Transfer:{' '}
+            Transaksi Cash: {formatRupiah(analytics.totalCash)} &bull; Transfer:{' '}
             {formatRupiah(analytics.totalTransfer)}
           </p>
         </div>

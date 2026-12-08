@@ -34,7 +34,7 @@ const TAB_TITLES: Record<TabId, { title: string; subtitle: string }> = {
     subtitle: 'Kelola pembayaran bulanan siswa dari Juli hingga Juni.',
   },
   mutasi: {
-    title: 'Mutasi Kas',
+    title: 'Transaksi Kas',
     subtitle: 'Catatan pemasukan lain, pengeluaran, dan saldo berjalan.',
   },
   arsip: {

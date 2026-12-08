@@ -9,7 +9,7 @@ interface BottomNavProps {
 const NAV_ITEMS: Array<{ id: TabId; label: string; icon: typeof Home }> = [
   { id: 'beranda', label: 'Beranda', icon: Home },
   { id: 'iuran', label: 'Iuran', icon: Users },
-  { id: 'mutasi', label: 'Mutasi', icon: ArrowLeftRight },
+  { id: 'mutasi', label: 'Transaksi', icon: ArrowLeftRight },
   { id: 'arsip', label: 'Arsip', icon: Archive },
   { id: 'pengaturan', label: 'Setelan', icon: Settings },
 ];

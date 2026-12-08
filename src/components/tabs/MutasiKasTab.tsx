@@ -97,7 +97,7 @@ export function MutasiKasTab({
         <div className="bg-white rounded-2xl p-3 border border-purple-100 space-y-2">
           <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
             <Filter className="w-3.5 h-3.5 text-purple-600" />
-            Filter Mutasi
+            Filter Transaksi
           </div>
           <div className="grid grid-cols-2 gap-2">
             <select
