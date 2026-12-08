@@ -4,7 +4,7 @@ import {
   ArrowLeftRight,
   Settings,
   Wallet,
-  Cloud,
+  UserCheck,
   Eye,
   LogOut,
   FolderPlus,
@@ -133,9 +133,9 @@ export function Sidebar({
         ) : user ? (
           <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-[#D1FAE5]/70 border border-emerald-200 text-emerald-900 text-xs font-bold">
             <div className="flex items-center gap-2 min-w-0">
-              <Cloud className="w-4 h-4 text-emerald-700 shrink-0" />
+              <UserCheck className="w-4 h-4 text-emerald-700 shrink-0" />
               <div className="min-w-0">
-                <p className="leading-tight">Cloud Aktif</p>
+                <p className="leading-tight">Akun Guru</p>
                 <p className="text-[10px] font-medium text-emerald-800/80 truncate">
                   {user.email ?? user.displayName ?? 'Bendahara'}
                 </p>

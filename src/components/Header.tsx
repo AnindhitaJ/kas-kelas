@@ -1,4 +1,4 @@
-import { Wallet, Eye, Cloud, LogOut } from 'lucide-react';
+import { Wallet, Eye, UserCheck, LogOut } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { useKasStore } from '../store/useKasStore';
@@ -44,8 +44,8 @@ export function Header({ readOnly }: HeaderProps) {
               className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#D1FAE5] text-emerald-900 border border-emerald-200"
               title={user.email ?? 'Bendahara'}
             >
-              <Cloud className="w-3.5 h-3.5 text-emerald-700" />
-              Cloud
+              <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
+              Akun Guru
             </span>
             {auth && (
               <button

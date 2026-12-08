@@ -70,7 +70,7 @@ export function ArsipTab({
           <HardDrive className="w-5 h-5" />
         </div>
         <h3 className="text-sm font-bold text-slate-800">
-          Arsip Tahun Ajaran Tersedia di Mode Cloud
+          Masuk dengan Akun Guru / Bendahara
         </h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto">
           Masuk dengan akun bendahara untuk menyimpan banyak kelas, membuat Tahun Ajaran baru, dan mengarsipkan kelas lama tanpa kehilangan data.
