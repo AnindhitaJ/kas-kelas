@@ -251,8 +251,12 @@ export function KasAnalytics({
                 className="flex flex-col items-center justify-end h-full gap-1"
                 title={`${item.label}: ${item.paidCount}/${analytics.activeCount} siswa (${item.pct}%)`}
               >
-                <span className="text-[9px] font-bold text-slate-500">
-                  {item.paidCount > 0 ? item.paidCount : ''}
+                <span
+                  className={`text-[9px] font-bold h-3.5 leading-none flex items-center justify-center ${
+                    item.paidCount > 0 ? 'text-slate-500' : 'opacity-0'
+                  }`}
+                >
+                  {item.paidCount}
                 </span>
                 <div className="w-full flex-1 bg-slate-100 rounded-lg flex items-end overflow-hidden">
                   <div
