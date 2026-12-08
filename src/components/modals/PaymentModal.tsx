@@ -42,6 +42,7 @@ export function PaymentModal({
   const mulaiKelas = Math.max(siswa.mulaiBulanTagihan ?? 0, mulaiBulanAktif);
 
   const handleCheckUntilActive = () => {
+    if (batasBulanAktif < 0) return;
     const next = new Set(selectedMonths);
     for (let i = mulaiKelas; i <= batasBulanAktif; i++) next.add(i);
     setSelectedMonths(Array.from(next));
@@ -103,14 +104,16 @@ export function PaymentModal({
 
           {/* Quick Actions */}
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleCheckUntilActive}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl bg-[#D1FAE5] text-emerald-800 hover:bg-emerald-200/80 transition cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Lunas s.d. {BULAN_PENDEK[batasBulanAktif]}
-            </button>
+            {batasBulanAktif >= 0 && (
+              <button
+                type="button"
+                onClick={handleCheckUntilActive}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl bg-[#D1FAE5] text-emerald-800 hover:bg-emerald-200/80 transition cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Lunas s.d. {BULAN_PENDEK[batasBulanAktif]}
+              </button>
+            )}
             <button
               type="button"
               onClick={handleCheckAllYear}

@@ -14,6 +14,7 @@ import {
 } from '../types/kas';
 import { RingkasanKas } from '../utils/whatsapp';
 import { formatRupiah } from '../utils/format';
+import { getEffectiveDueLimit } from '../store/useKasStore';
 
 interface KasAnalyticsProps {
   pengaturan: PengaturanKelas;
@@ -31,7 +32,7 @@ export function KasAnalytics({
   const analytics = useMemo(() => {
     const activeStudents = siswa.filter((s) => s.aktif);
     const mulaiKelas = pengaturan.mulaiBulanAktif ?? 0;
-    const batas = pengaturan.batasBulanAktif;
+    const batas = getEffectiveDueLimit(pengaturan);
 
     // 1. Kolektibilitas Iuran pada periode tagihan aktif
     let totalTagihanBulan = 0;

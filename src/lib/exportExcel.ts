@@ -2,7 +2,7 @@ import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 import { BULAN_PANJANG, BULAN_PENDEK, PengaturanKelas, Siswa, Transaksi } from '../types/kas';
 import { RingkasanKas } from '../utils/whatsapp';
-import { getBulanTunggakanSiswa } from '../store/useKasStore';
+import { getBulanTunggakanSiswa, getEffectiveDueLimit } from '../store/useKasStore';
 
 const BULAN_INDO_PENDEK = [
   'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
@@ -139,7 +139,8 @@ export async function exportKasExcel(
     .sort((a, b) => a.absen - b.absen);
 
   const startDataRow = 5;
-  const dueEndCol = colLetter(3 + pengaturan.batasBulanAktif);
+  const dueLimit = getEffectiveDueLimit(pengaturan);
+  const dueEndCol = dueLimit >= 0 ? colLetter(3 + dueLimit) : null;
 
   activeStudents.forEach((s, idx) => {
     const rowNum = startDataRow + idx;
@@ -157,7 +158,7 @@ export async function exportKasExcel(
     );
     const tunggakan = getBulanTunggakanSiswa(
       s,
-      pengaturan.batasBulanAktif,
+      dueLimit,
       pengaturan.mulaiBulanAktif ?? 0
     );
 
@@ -172,7 +173,7 @@ export async function exportKasExcel(
         cell.numFmt = `#,##0" (${shortPayDate(paid.tanggalBayar)})"`;
         cell.fill = PASTEL_GREEN_FILL;
         cell.font = { size: 9, bold: true, color: { argb: 'FF065F46' } };
-      } else if (m >= mulaiBulan && m <= pengaturan.batasBulanAktif) {
+      } else if (m >= mulaiBulan && m <= dueLimit) {
         cell.value = 0;
         cell.numFmt = '0;-0;"Belum"';
         cell.fill = PASTEL_PINK_FILL;
@@ -191,9 +192,11 @@ export async function exportKasExcel(
     totalCell.border = THIN_BORDER;
 
     const statusCell = row.getCell(16);
-    statusCell.value = {
-      formula: `IF(COUNTIF(C${rowNum}:${dueEndCol}${rowNum},0)>0,"Belum Lunas","Lunas")`,
-    };
+    statusCell.value = dueEndCol
+      ? {
+          formula: `IF(COUNTIF(C${rowNum}:${dueEndCol}${rowNum},0)>0,"Belum Lunas","Lunas")`,
+        }
+      : 'Lunas';
     const isLunas = tunggakan.length === 0;
     statusCell.fill = isLunas ? PASTEL_GREEN_FILL : PASTEL_PINK_FILL;
     statusCell.font = {
@@ -400,7 +403,7 @@ export async function exportKasExcel(
     .map((s) => {
       const bln = getBulanTunggakanSiswa(
         s,
-        pengaturan.batasBulanAktif,
+        dueLimit,
         pengaturan.mulaiBulanAktif ?? 0
       );
       return { siswa: s, bln };

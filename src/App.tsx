@@ -21,7 +21,7 @@ import {
   fsUpdatePengaturan,
   subscribeToClass,
 } from './lib/firestoreSync';
-import { INITIAL_PENGATURAN, useKasStore } from './store/useKasStore';
+import { INITIAL_PENGATURAN, getEffectiveDueLimit, useKasStore } from './store/useKasStore';
 import { Siswa, TabId } from './types/kas';
 
 const TAB_TITLES: Record<TabId, { title: string; subtitle: string }> = {
@@ -333,7 +333,7 @@ export function App() {
             siswa={paySiswa}
             iuranPerBulan={pengaturan.iuranPerBulan}
             mulaiBulanAktif={pengaturan.mulaiBulanAktif ?? 0}
-            batasBulanAktif={pengaturan.batasBulanAktif}
+            batasBulanAktif={getEffectiveDueLimit(pengaturan)}
             onClose={() => setPaySiswa(null)}
             onSave={(id, bulan, tgl) => {
               setPembayaranSiswa(id, bulan, tgl);

@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Plus, Search, CheckCircle2, AlertCircle } from 'lucide-react';
-import { getBulanTunggakanSiswa, useKasStore } from '../../store/useKasStore';
+import {
+  getBulanTunggakanSiswa,
+  getEffectiveDueLimit,
+  useKasStore,
+} from '../../store/useKasStore';
 import { BULAN_PENDEK, Siswa } from '../../types/kas';
 import { formatRupiah } from '../../utils/format';
 
@@ -21,6 +25,8 @@ export function IuranSiswaTab({
   const [filter, setFilter] = useState<FilterStatus>('semua');
   const [search, setSearch] = useState('');
 
+  const dueLimit = getEffectiveDueLimit(pengaturan);
+
   const sortedSiswa = useMemo(() => {
     const q = search.trim().toLowerCase();
     return [...siswa]
@@ -35,14 +41,14 @@ export function IuranSiswaTab({
         if (!s.aktif) return filter === 'semua';
         const tunggakan = getBulanTunggakanSiswa(
           s,
-          pengaturan.batasBulanAktif,
+          dueLimit,
           pengaturan.mulaiBulanAktif ?? 0
         );
         if (filter === 'lunas') return tunggakan.length === 0;
         if (filter === 'belum') return tunggakan.length > 0;
         return true;
       });
-  }, [siswa, pengaturan.batasBulanAktif, filter, search]);
+  }, [siswa, dueLimit, pengaturan.mulaiBulanAktif, filter, search]);
 
   return (
     <div className="space-y-3.5">
@@ -104,7 +110,7 @@ export function IuranSiswaTab({
           sortedSiswa.map((s) => {
             const tunggakan = getBulanTunggakanSiswa(
               s,
-              pengaturan.batasBulanAktif,
+              dueLimit,
               pengaturan.mulaiBulanAktif ?? 0
             );
             const mulaiKelas = Math.max(
@@ -161,7 +167,7 @@ export function IuranSiswaTab({
                 <div className="grid grid-cols-6 gap-1.5">
                   {BULAN_PENDEK.map((bulan, idx) => {
                     const paid = Boolean(s.pembayaran[idx]);
-                    const isDue = idx >= mulaiKelas && idx <= pengaturan.batasBulanAktif;
+                    const isDue = idx >= mulaiKelas && idx <= dueLimit;
                     return (
                       <div
                         key={bulan}

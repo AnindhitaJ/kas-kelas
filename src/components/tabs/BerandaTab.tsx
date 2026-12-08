@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   getBulanTunggakanSiswa,
+  getEffectiveDueLimit,
   hitungRingkasanKas,
   useKasStore,
 } from '../../store/useKasStore';
@@ -39,6 +40,8 @@ export function BerandaTab({
     [siswa, transaksi, pengaturan]
   );
 
+  const dueLimit = getEffectiveDueLimit(pengaturan);
+
   const siswaMenunggak = useMemo(() => {
     return siswa
       .filter((s) => s.aktif)
@@ -46,7 +49,7 @@ export function BerandaTab({
       .map((s) => {
         const bulanTunggak = getBulanTunggakanSiswa(
           s,
-          pengaturan.batasBulanAktif,
+          dueLimit,
           pengaturan.mulaiBulanAktif ?? 0
         );
         return {
@@ -56,7 +59,7 @@ export function BerandaTab({
         };
       })
       .filter((item) => item.bulanTunggak.length > 0);
-  }, [siswa, pengaturan]);
+  }, [siswa, dueLimit, pengaturan.mulaiBulanAktif, pengaturan.iuranPerBulan]);
 
   const handleCopyWA = async () => {
     const text = generateRekapWhatsApp(pengaturan, ringkasan, siswaMenunggak);

@@ -15,6 +15,7 @@ import {
   getAutoBatasBulan,
   getCurrentAcademicMonthIndex,
   getCurrentAcademicYear,
+  getMaxDueMonthForTA,
 } from '../utils/format';
 import {
   fsHapusTransaksi,
@@ -122,13 +123,21 @@ const INITIAL_TRANSAKSI: Transaksi[] = [
   },
 ];
 
+export function getEffectiveDueLimit(pengaturan: PengaturanKelas): number {
+  return Math.min(
+    pengaturan.batasBulanAktif,
+    getMaxDueMonthForTA(pengaturan.tahunAjaran)
+  );
+}
+
 export function getBulanTunggakanSiswa(
   siswa: Siswa,
   batasBulanAktif: number,
   mulaiBulanKelas = 0
 ): number[] {
-  if (!siswa.aktif) return [];
+  if (!siswa.aktif || batasBulanAktif < 0) return [];
   const mulai = Math.max(siswa.mulaiBulanTagihan ?? 0, mulaiBulanKelas);
+  if (mulai > batasBulanAktif) return [];
   const tunggakan: number[] = [];
   for (let i = mulai; i <= batasBulanAktif; i++) {
     if (!siswa.pembayaran[i]) {
@@ -149,6 +158,8 @@ export function hitungRingkasanKas(
   let totalIuranTerkumpul = 0;
   let totalBulanTunggakan = 0;
 
+  const dueLimit = getEffectiveDueLimit(pengaturan);
+
   for (const s of siswaList) {
     for (const pay of Object.values(s.pembayaran)) {
       totalIuranTerkumpul += pay.nominal && pay.nominal > 0 ? pay.nominal : pengaturan.iuranPerBulan;
@@ -156,7 +167,7 @@ export function hitungRingkasanKas(
     if (s.aktif) {
       const tunggakan = getBulanTunggakanSiswa(
         s,
-        pengaturan.batasBulanAktif,
+        dueLimit,
         pengaturan.mulaiBulanAktif ?? 0
       );
       if (tunggakan.length === 0) {

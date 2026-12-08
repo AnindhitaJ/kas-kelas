@@ -56,12 +56,13 @@ export function getCurrentAcademicYear(now: Date = new Date()): string {
 }
 
 /**
- * Menghitung batas bulan tagihan aktif otomatis (0..11) untuk suatu Tahun Ajaran:
- * - TA saat ini: mengikuti bulan kalender berjalan
- * - TA lampau: 11 (Juni / penuh 1 tahun)
- * - TA mendatang: 0 (Juli)
+ * Mengembalikan batas maksimal indeks bulan (0..11) yang sudah jatuh tempo
+ * berdasarkan kalender saat ini:
+ * - TA lampau: 11 (Juni)
+ * - TA berjalan: indeks bulan kalender saat ini (0..11)
+ * - TA mendatang: -1 (belum ada bulan yang jatuh tempo)
  */
-export function getAutoBatasBulan(
+export function getMaxDueMonthForTA(
   tahunAjaran: string,
   now: Date = new Date()
 ): number {
@@ -71,8 +72,19 @@ export function getAutoBatasBulan(
 
   if (Number.isNaN(startYear)) return getCurrentAcademicMonthIndex(now);
   if (startYear < currentStartYear) return 11;
-  if (startYear > currentStartYear) return 0;
+  if (startYear > currentStartYear) return -1;
   return getCurrentAcademicMonthIndex(now);
+}
+
+/**
+ * Menghitung batas bulan tagihan aktif otomatis (0..11) untuk dropdown pengaturan.
+ */
+export function getAutoBatasBulan(
+  tahunAjaran: string,
+  now: Date = new Date()
+): number {
+  const maxDue = getMaxDueMonthForTA(tahunAjaran, now);
+  return maxDue < 0 ? 0 : maxDue;
 }
 
 /**
