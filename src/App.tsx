@@ -22,7 +22,7 @@ import {
   subscribeToClass,
 } from './lib/firestoreSync';
 import { INITIAL_PENGATURAN, getEffectiveDueLimit, useKasStore } from './store/useKasStore';
-import { Siswa, TabId } from './types/kas';
+import { Siswa, TabId, Transaksi } from './types/kas';
 
 const TAB_TITLES: Record<TabId, { title: string; subtitle: string }> = {
   beranda: {
@@ -53,6 +53,7 @@ export function App() {
   const [paySiswa, setPaySiswa] = useState<Siswa | null>(null);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
   const [isAddTxOpen, setIsAddTxOpen] = useState(false);
+  const [editingTx, setEditingTx] = useState<Transaksi | null>(null);
   const [isCreateClassOpen, setIsCreateClassOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
 
@@ -73,6 +74,7 @@ export function App() {
     tambahSiswaSatuan,
     tambahSiswaMassal,
     tambahTransaksi,
+    updateTransaksi,
     resetDemoData,
   } = useKasStore();
 
@@ -300,7 +302,14 @@ export function App() {
             {activeTab === 'mutasi' && (
               <MutasiKasTab
                 readOnly={urlInfo.readOnly}
-                onOpenAddTransaction={() => setIsAddTxOpen(true)}
+                onOpenAddTransaction={() => {
+                  setEditingTx(null);
+                  setIsAddTxOpen(true);
+                }}
+                onEditTransaction={(tx) => {
+                  setEditingTx(tx);
+                  setIsAddTxOpen(true);
+                }}
                 onToast={showToast}
               />
             )}
@@ -360,12 +369,20 @@ export function App() {
 
           <AddTransactionModal
             isOpen={isAddTxOpen}
+            editingTx={editingTx}
             kategoriMasuk={pengaturan.kategoriMasuk}
             kategoriKeluar={pengaturan.kategoriKeluar}
-            onClose={() => setIsAddTxOpen(false)}
+            onClose={() => {
+              setIsAddTxOpen(false);
+              setEditingTx(null);
+            }}
             onAdd={(data) => {
               tambahTransaksi(data);
               showToast('Transaksi berhasil dicatat!');
+            }}
+            onUpdate={(id, data) => {
+              updateTransaksi(id, data);
+              showToast('Transaksi berhasil diperbarui!');
             }}
           />
 

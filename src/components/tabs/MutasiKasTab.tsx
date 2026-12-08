@@ -4,20 +4,24 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Trash2,
+  Pencil,
   Filter,
 } from 'lucide-react';
 import { hitungRingkasanKas, useKasStore } from '../../store/useKasStore';
+import { Transaksi } from '../../types/kas';
 import { formatRupiah, formatTanggalPendek } from '../../utils/format';
 
 interface MutasiKasTabProps {
   readOnly?: boolean;
   onOpenAddTransaction: () => void;
+  onEditTransaction: (tx: Transaksi) => void;
   onToast: (msg: string) => void;
 }
 
 export function MutasiKasTab({
   readOnly,
   onOpenAddTransaction,
+  onEditTransaction,
   onToast,
 }: MutasiKasTabProps) {
   const { transaksi, siswa, pengaturan, hapusTransaksi } = useKasStore();
@@ -185,7 +189,15 @@ export function MutasiKasTab({
                 </div>
 
                 {!readOnly && (
-                  <div className="flex justify-end pt-1 border-t border-slate-100">
+                  <div className="flex justify-end gap-3 pt-1.5 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => onEditTransaction(t)}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-600 hover:text-purple-800 transition cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      Edit
+                    </button>
                     <button
                       type="button"
                       onClick={() => {

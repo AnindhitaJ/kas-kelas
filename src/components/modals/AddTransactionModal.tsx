@@ -5,18 +5,22 @@ import { formatRibuan, getTodayISO, parseRibuan } from '../../utils/format';
 
 interface AddTransactionModalProps {
   isOpen: boolean;
+  editingTx?: Transaksi | null;
   kategoriMasuk: string[];
   kategoriKeluar: string[];
   onClose: () => void;
   onAdd: (data: Omit<Transaksi, 'id'>) => void;
+  onUpdate?: (id: string, data: Omit<Transaksi, 'id'>) => void;
 }
 
 export function AddTransactionModal({
   isOpen,
+  editingTx,
   kategoriMasuk,
   kategoriKeluar,
   onClose,
   onAdd,
+  onUpdate,
 }: AddTransactionModalProps) {
   const [tipe, setTipe] = useState<TipeTransaksi>('keluar');
   const [tanggal, setTanggal] = useState(getTodayISO());
@@ -27,22 +31,46 @@ export function AddTransactionModal({
   const [pic, setPic] = useState('');
 
   useEffect(() => {
+    if (!isOpen) return;
+    if (editingTx) {
+      setTipe(editingTx.tipe);
+      setTanggal(editingTx.tanggal);
+      setKategori(editingTx.kategori);
+      setDeskripsi(editingTx.deskripsi);
+      setNominal(formatRibuan(String(editingTx.nominal)));
+      setMetode(editingTx.metode);
+      setPic(editingTx.pic);
+    } else {
+      setTipe('keluar');
+      setTanggal(getTodayISO());
+      setKategori(kategoriKeluar[0] ?? 'Lainnya');
+      setDeskripsi('');
+      setNominal('');
+      setMetode('Cash');
+      setPic('');
+    }
+  }, [isOpen, editingTx, kategoriKeluar]);
+
+  useEffect(() => {
     const list = tipe === 'masuk' ? kategoriMasuk : kategoriKeluar;
-    if (!list.includes(kategori)) {
+    if (!list.includes(kategori) && (!editingTx || editingTx.kategori !== kategori)) {
       setKategori(list[0] ?? 'Lainnya');
     }
-  }, [tipe, kategoriMasuk, kategoriKeluar, kategori]);
+  }, [tipe, kategoriMasuk, kategoriKeluar, kategori, editingTx]);
 
   if (!isOpen) return null;
 
   const categories = tipe === 'masuk' ? kategoriMasuk : kategoriKeluar;
+  const allCategories = categories.includes(kategori)
+    ? categories
+    : [kategori, ...categories];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const numeric = parseRibuan(nominal);
     if (!numeric || !deskripsi.trim()) return;
 
-    onAdd({
+    const payload: Omit<Transaksi, 'id'> = {
       tipe,
       tanggal,
       kategori,
@@ -50,7 +78,13 @@ export function AddTransactionModal({
       nominal: numeric,
       metode,
       pic: pic.trim() || 'Bendahara',
-    });
+    };
+
+    if (editingTx && onUpdate) {
+      onUpdate(editingTx.id, payload);
+    } else {
+      onAdd(payload);
+    }
 
     setDeskripsi('');
     setNominal('');
@@ -62,7 +96,9 @@ export function AddTransactionModal({
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
       <div className="w-full max-w-md bg-[#FAF8F5] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-purple-100 max-h-[90dvh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-slate-800">Catat Transaksi Kas</h3>
+          <h3 className="text-lg font-bold text-slate-800">
+            {editingTx ? 'Edit Transaksi Kas' : 'Catat Transaksi Kas'}
+          </h3>
           <button
             type="button"
             onClick={onClose}
@@ -124,7 +160,7 @@ export function AddTransactionModal({
                 onChange={(e) => setKategori(e.target.value)}
                 className="w-full bg-white border border-purple-100 rounded-2xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300"
               >
-                {categories.map((cat) => (
+                {allCategories.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
@@ -207,7 +243,7 @@ export function AddTransactionModal({
             type="submit"
             className="w-full py-3 mt-1 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-sm transition cursor-pointer"
           >
-            Simpan Transaksi
+            {editingTx ? 'Simpan Perubahan' : 'Simpan Transaksi'}
           </button>
         </form>
       </div>

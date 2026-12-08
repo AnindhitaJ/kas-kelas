@@ -25,6 +25,7 @@ import {
   fsTambahTransaksi,
   fsToggleAktifSiswa,
   fsUpdatePengaturan,
+  fsUpdateTransaksi,
 } from '../lib/firestoreSync';
 
 function makePaidRange(maxMonthIdx: number, dateStr: string): Record<number, PembayaranBulan> {
@@ -272,6 +273,7 @@ interface KasState {
   tambahSiswaMassal: (rawText: string) => number;
   toggleAktifSiswa: (siswaId: string) => void;
   tambahTransaksi: (data: Omit<Transaksi, 'id'>) => void;
+  updateTransaksi: (id: string, data: Omit<Transaksi, 'id'>) => void;
   hapusTransaksi: (id: string) => void;
   updatePengaturan: (partial: Partial<PengaturanKelas>) => void;
   tambahKategori: (tipe: TipeTransaksi, nama: string) => void;
@@ -451,6 +453,19 @@ export const useKasStore = create<KasState>()(
             },
             ...state.transaksi,
           ],
+        });
+      },
+
+      updateTransaksi: (id, data) => {
+        const state = get();
+        if (state.mode === 'admin' && state.classId) {
+          void fsUpdateTransaksi(state.classId, id, data);
+          return;
+        }
+        set({
+          transaksi: state.transaksi.map((t) =>
+            t.id === id ? { ...data, id } : t
+          ),
         });
       },
 

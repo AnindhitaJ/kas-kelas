@@ -348,6 +348,15 @@ export async function fsTambahTransaksi(
   await addDoc(collection(db, 'classes', classId, 'transactions'), data);
 }
 
+export async function fsUpdateTransaksi(
+  classId: string,
+  txId: string,
+  data: Omit<Transaksi, 'id'>
+): Promise<void> {
+  if (!db) return;
+  await updateDoc(doc(db, 'classes', classId, 'transactions', txId), data);
+}
+
 export async function fsHapusTransaksi(
   classId: string,
   txId: string
