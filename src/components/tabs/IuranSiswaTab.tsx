@@ -104,7 +104,9 @@ export function IuranSiswaTab({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {sortedSiswa.length === 0 ? (
           <div className="md:col-span-2 rounded-2xl p-6 bg-white border border-purple-100 text-center text-xs text-slate-500">
-            Tidak ada siswa yang sesuai filter.
+            {siswa.length === 0
+              ? 'Belum ada data siswa di kelas ini. Klik "+ Tambah Siswa" untuk menambahkan daftar siswa.'
+              : 'Tidak ada siswa yang sesuai filter.'}
           </div>
         ) : (
           sortedSiswa.map((s) => {
@@ -117,6 +119,8 @@ export function IuranSiswaTab({
               s.mulaiBulanTagihan ?? 0,
               pengaturan.mulaiBulanAktif ?? 0
             );
+            const belumMulaiPeriode = dueLimit < mulaiKelas;
+            const sudahAdaBayar = Object.keys(s.pembayaran).length > 0;
             const isLunas = s.aktif && tunggakan.length === 0;
             const nominalTunggak = tunggakan.length * pengaturan.iuranPerBulan;
 
@@ -149,6 +153,10 @@ export function IuranSiswaTab({
                   {!s.aktif ? (
                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
                       Pindah / Nonaktif
+                    </span>
+                  ) : belumMulaiPeriode && !sudahAdaBayar ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#DBEAFE] text-blue-800 shrink-0">
+                      Belum Jatuh Tempo
                     </span>
                   ) : isLunas ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#D1FAE5] text-emerald-800 shrink-0">
